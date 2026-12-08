@@ -1,5 +1,5 @@
-// Pantalla 12. En computadora: marca en verde a la izquierda y formulario a la derecha.
-// En tablet (desde 768 px, RNF-11): franja verde arriba y tarjeta montada encima,
+// Pantalla 12. En computadora: marca en negro azulado a la izquierda y formulario a la derecha.
+// En tablet (desde 768 px, RNF-11): franja negro azulado arriba y tarjeta montada encima,
 // el mismo diseño de la pantalla de acceso de la app Android.
 
 :host {
@@ -18,7 +18,7 @@
   flex-direction: column;
   justify-content: space-between;
   padding: 48px;
-  background: var(--cw-verde);
+  background: var(--cw-negro-azulado);
   color: #fff;
 }
 
@@ -53,6 +53,7 @@
 
 .marca__lema {
   margin: 0;
+  color: var(--cw-verde-tierno);
   font: var(--mat-sys-label-large);
   letter-spacing: 0.04em;
 }
@@ -74,7 +75,7 @@
   border: 1px solid var(--cw-borde);
   border-radius: 20px;
   background: var(--cw-superficie);
-  box-shadow: 0 6px 24px rgb(15 107 62 / 8%);
+  box-shadow: 0 6px 24px rgb(27 38 53 / 8%);
   box-sizing: border-box;
 }
 

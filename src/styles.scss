@@ -1,23 +1,33 @@
-// Tema del panel: Material 3 con la paleta institucional (app_cancha/AGENTS.md §6).
-// Las paletas de _theme-colors.scss salen de ng generate @angular/material:theme-color
-// con el verde #0F6B3E, el azul #1D5FA8 y el rojo #B42318.
+// Tema del panel: Material 3 con la paleta institucional (app_cancha/AGENTS.md §6), tomada de los
+// colores del logotipo. Las paletas de _theme-colors.scss salen de ng generate @angular/material:theme-color
+// con el verde árbol #1F6B3B, el negro azulado #1B2635, el naranja #B4541A, el neutro #4C5A6B y el
+// rojo #B42318.
 @use '@angular/material' as mat;
 @use './styles/theme-colors' as colores;
 
 // Colores exactos de la paleta, iguales a los de la app Android (ui/theme/Color.kt),
 // para que un estado se vea igual en los dos clientes.
 :root {
-  --cw-verde: #0f6b3e;
-  --cw-azul: #1d5fa8;
-  --cw-naranja: #b4541a;
-  --cw-rojo: #b42318;
-  --cw-fondo: #f4f6f1;
+  // Marca
+  --cw-negro-azulado: #1b2635; // barras superiores, cabeceras y texto (15.3:1 con blanco)
+  --cw-verde: #1f6b3b; // verde árbol: botones de acción y estados que salieron bien (6.5:1)
+  --cw-verde-tierno: #d6f0cb; // lo que la persona eligió
+  --cw-verde-oscuro: #1f5130; // texto sobre verde tierno (7.5:1)
+  --cw-celeste: #cbe9f7; // chips y contenedores suaves
+
+  // Estados (siempre con texto además del color)
+  --cw-violeta: #5a3ea6; // «En verificación»
+  --cw-naranja: #b4541a; // pendientes
+  --cw-rojo: #b42318; // errores, «Rechazada», «Expirada», «No asistió»
+
+  // Superficies y texto
+  --cw-fondo: #f1f8fc;
   --cw-superficie: #ffffff;
-  --cw-borde: #d5dccf;
-  --cw-texto: #1c2521;
-  --cw-texto-suave: #4d5a52;
+  --cw-borde: #d3e2ec;
+  --cw-texto: #1b2635;
+  --cw-texto-suave: #4c5a6b;
   --cw-fondo-error: #fdecea;
-  --cw-fondo-exito: #e7f3ec;
+  --cw-fondo-exito: #e3f3dc;
 }
 
 html {
@@ -34,14 +44,39 @@ html {
     )
   );
 
-  // El verde institucional exacto en botones y foco, no el tono generado de la paleta.
+  // Los colores exactos de la paleta, no los tonos generados, con el mismo reparto que el tema
+  // de la app Android (ui/theme/Theme.kt):
+  // - primary (verde árbol): botones, pestañas y barras de progreso.
+  // - primary-container (verde tierno): fondos de lo que la persona eligió.
+  // - secondary-container (negro azulado): lo seleccionado en chips y menús.
+  // - Las superficies surface-container* van en celeste neutro.
   @include mat.theme-overrides(
     (
       primary: var(--cw-verde),
+      on-primary: #ffffff,
+      primary-container: var(--cw-verde-tierno),
+      on-primary-container: var(--cw-verde-oscuro),
+      secondary: var(--cw-negro-azulado),
+      on-secondary: #ffffff,
+      secondary-container: var(--cw-negro-azulado),
+      on-secondary-container: #ffffff,
+      tertiary: var(--cw-naranja),
+      on-tertiary: #ffffff,
       error: var(--cw-rojo),
+      on-error: #ffffff,
+      background: var(--cw-fondo),
+      on-background: var(--cw-texto),
       surface: var(--cw-superficie),
       on-surface: var(--cw-texto),
+      surface-variant: #e3eef5,
       on-surface-variant: var(--cw-texto-suave),
+      surface-container-lowest: var(--cw-superficie),
+      surface-container-low: #f7fbfd,
+      surface-container: #eff6fa,
+      surface-container-high: #e8f1f7,
+      surface-container-highest: #e1ecf3,
+      outline: var(--cw-borde),
+      outline-variant: var(--cw-borde),
     )
   );
 }
