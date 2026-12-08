@@ -20,3 +20,12 @@ export function mensajeDe(error: unknown): string {
   const cuerpo = error.error as Partial<ErrorApi> | null;
   return typeof cuerpo?.mensaje === 'string' && cuerpo.mensaje.trim() ? cuerpo.mensaje : ERROR_INESPERADO;
 }
+
+/** Código del cuerpo `{codigo, mensaje}` del backend (por ejemplo `RESERVAS_ACTIVAS`), o `null`. */
+export function codigoDe(error: unknown): string | null {
+  if (!(error instanceof HttpErrorResponse)) {
+    return null;
+  }
+  const cuerpo = error.error as Partial<ErrorApi> | null;
+  return typeof cuerpo?.codigo === 'string' ? cuerpo.codigo : null;
+}

@@ -1,0 +1,37 @@
+<mat-toolbar class="barra">
+  <img class="barra__logo" src="logo_canchapp.jpg" alt="" width="780" height="520" />
+  <span class="barra__titulo">Panel de administración</span>
+  <span class="barra__espacio"></span>
+  <mat-icon class="barra__icono-usuario" aria-hidden="true">account_circle</mat-icon>
+  <span class="barra__usuario">{{ sesion.usuario()?.nombre }}</span>
+  <button mat-stroked-button class="barra__salir" type="button" (click)="cerrarSesion()" data-prueba="cerrar-sesion">
+    <mat-icon aria-hidden="true">logout</mat-icon>
+    Cerrar sesión
+  </button>
+</mat-toolbar>
+
+<mat-sidenav-container class="cuerpo">
+  <mat-sidenav class="menu" mode="side" opened [disableClose]="true">
+    <nav aria-label="Secciones del panel">
+      <mat-nav-list>
+        @for (seccion of secciones; track seccion.ruta) {
+          <a
+            mat-list-item
+            [routerLink]="seccion.ruta"
+            routerLinkActive
+            #activo="routerLinkActive"
+            [activated]="activo.isActive"
+            [attr.aria-current]="activo.isActive ? 'page' : null"
+          >
+            <mat-icon matListItemIcon aria-hidden="true">{{ seccion.icono }}</mat-icon>
+            <span matListItemTitle>{{ seccion.texto }}</span>
+          </a>
+        }
+      </mat-nav-list>
+    </nav>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="contenido">
+    <router-outlet />
+  </mat-sidenav-content>
+</mat-sidenav-container>
