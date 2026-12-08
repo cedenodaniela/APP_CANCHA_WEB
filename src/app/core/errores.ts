@@ -29,3 +29,25 @@ export function codigoDe(error: unknown): string | null {
   const cuerpo = error.error as Partial<ErrorApi> | null;
   return typeof cuerpo?.codigo === 'string' ? cuerpo.codigo : null;
 }
+
+/**
+ * En una descarga (`responseType: 'blob'`) el cuerpo del error también llega como `Blob`, así que
+ * `mensajeDe` no puede leer el `{codigo, mensaje}`. Esto lo convierte de vuelta a JSON.
+ */
+export async function errorLegible(error: unknown): Promise<unknown> {
+  if (!(error instanceof HttpErrorResponse) || !(error.error instanceof Blob)) {
+    return error;
+  }
+  try {
+    const cuerpo: unknown = JSON.parse(await error.error.text());
+    return new HttpErrorResponse({
+      error: cuerpo,
+      headers: error.headers,
+      status: error.status,
+      statusText: error.statusText,
+      url: error.url ?? undefined,
+    });
+  } catch {
+    return error;
+  }
+}

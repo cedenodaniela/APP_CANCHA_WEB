@@ -1,0 +1,204 @@
+<header class="encabezado">
+  <div>
+    <h1>Reportes</h1>
+    <p>Ocupación, ingresos, cancelaciones e inasistencias por semana o por mes.</p>
+  </div>
+  <button mat-flat-button type="button" [disabled]="exportando() || cargando() || !reporte()" (click)="exportar()" data-prueba="exportar-csv">
+    @if (exportando()) {
+      <mat-spinner diameter="18" aria-hidden="true" />
+    } @else {
+      <mat-icon aria-hidden="true">download</mat-icon>
+    }
+    Exportar CSV
+  </button>
+</header>
+
+<div class="filtros">
+  <mat-button-toggle-group
+    [value]="periodo().tipo"
+    (change)="cambiarTipo($event.value)"
+    aria-label="Periodo del reporte"
+    hideSingleSelectionIndicator
+  >
+    <mat-button-toggle value="semana" data-prueba="por-semana">Semana</mat-button-toggle>
+    <mat-button-toggle value="mes" data-prueba="por-mes">Mes</mat-button-toggle>
+  </mat-button-toggle-group>
+  <div class="navegacion">
+    <button mat-icon-button type="button" [attr.aria-label]="periodo().tipo === 'mes' ? 'Mes anterior' : 'Semana anterior'" [matTooltip]="periodo().tipo === 'mes' ? 'Mes anterior' : 'Semana anterior'" [disabled]="cargando()" (click)="mover(-1)" data-prueba="periodo-anterior">
+      <mat-icon aria-hidden="true">chevron_left</mat-icon>
+    </button>
+    <div class="periodo" aria-live="polite">
+      <span class="periodo__titulo" data-prueba="titulo-periodo">{{ titulo() }}</span>
+      @if (detalleTitulo(); as detalle) {
+        <span class="periodo__detalle">{{ detalle }}</span>
+      }
+    </div>
+    <button mat-icon-button type="button" [attr.aria-label]="periodo().tipo === 'mes' ? 'Mes siguiente' : 'Semana siguiente'" [matTooltip]="periodo().tipo === 'mes' ? 'Mes siguiente' : 'Semana siguiente'" [disabled]="cargando() || periodo().esActual" (click)="mover(1)" data-prueba="periodo-siguiente">
+      <mat-icon aria-hidden="true">chevron_right</mat-icon>
+    </button>
+  </div>
+</div>
+
+@if (error(); as mensaje) {
+  <cw-aviso [texto]="mensaje" />
+}
+
+@if (reporte(); as r) {
+  <div class="contenido" [class.contenido--cargando]="cargando()">
+    <section class="resumen" aria-label="Resumen del periodo">
+      <article class="indicador" data-prueba="resumen-ocupacion">
+        <h2>Ocupación</h2>
+        <p class="valor">{{ r.ocupacion.porcentaje }} %</p>
+        <p class="pie">{{ r.ocupacion.horasReservadas }} de {{ r.ocupacion.horasDisponibles }} h reservadas</p>
+      </article>
+      <article class="indicador" data-prueba="resumen-cobrado">
+        <h2>Cobrado</h2>
+        <p class="valor">${{ r.ingresos.cobrado }}</p>
+        <p class="pie">Transferencias y efectivo</p>
+      </article>
+      <article class="indicador" data-prueba="resumen-saldo">
+        <h2>Saldo a favor aplicado</h2>
+        <p class="valor">${{ r.ingresos.saldoAplicado }}</p>
+        <p class="pie">No es dinero nuevo: se cuenta aparte</p>
+      </article>
+      <article class="indicador" data-prueba="resumen-pagadas">
+        <h2>Reservas pagadas</h2>
+        <p class="valor">{{ r.reservas.pagadas }}</p>
+        <p class="pie">Pagadas y completadas</p>
+      </article>
+    </section>
+
+    <section class="bloque bloque--ancho" aria-labelledby="titulo-ocupacion">
+      <h2 id="titulo-ocupacion">Ocupación por cancha y franja</h2>
+      <p class="ayuda">Horas reservadas sobre horas disponibles del horario de atención, sin los bloqueos.</p>
+      <div class="tarjeta">
+        <table mat-table [dataSource]="filasOcupacion()" data-prueba="tabla-ocupacion">
+          <ng-container matColumnDef="cancha">
+            <th mat-header-cell *matHeaderCellDef>Cancha</th>
+            <td mat-cell *matCellDef="let fila">{{ fila.esTotal ? fila.cancha : '' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="franja">
+            <th mat-header-cell *matHeaderCellDef>Franja</th>
+            <td mat-cell *matCellDef="let fila">{{ fila.franja }}</td>
+          </ng-container>
+          <ng-container matColumnDef="disponibles">
+            <th mat-header-cell *matHeaderCellDef class="numero">Disponibles</th>
+            <td mat-cell *matCellDef="let fila" class="numero">{{ fila.ocupacion.horasDisponibles }} h</td>
+          </ng-container>
+          <ng-container matColumnDef="reservadas">
+            <th mat-header-cell *matHeaderCellDef class="numero">Reservadas</th>
+            <td mat-cell *matCellDef="let fila" class="numero">{{ fila.ocupacion.horasReservadas }} h</td>
+          </ng-container>
+          <ng-container matColumnDef="ocupacion">
+            <th mat-header-cell *matHeaderCellDef>Ocupación</th>
+            <td mat-cell *matCellDef="let fila">
+              <div class="barra">
+                <span class="barra__pista" aria-hidden="true"><span class="barra__relleno" [style.width.%]="ancho(fila.ocupacion)"></span></span>
+                <span class="barra__valor">{{ fila.ocupacion.porcentaje }} %</span>
+              </div>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columnasOcupacion; sticky: true"></tr>
+          <tr mat-row *matRowDef="let fila; columns: columnasOcupacion" [class.fila-total]="fila.esTotal"></tr>
+        </table>
+      </div>
+    </section>
+
+    <section class="bloque" aria-labelledby="titulo-ingresos">
+      <h2 id="titulo-ingresos">Ingresos</h2>
+      <dl class="lista tarjeta" data-prueba="ingresos">
+        <dt>Transferencias</dt>
+        <dd>${{ r.ingresos.transferencias }}</dd>
+        <dt>Efectivo</dt>
+        <dd>${{ r.ingresos.efectivo }}</dd>
+        <dt class="destacado">Cobrado</dt>
+        <dd class="destacado">${{ r.ingresos.cobrado }}</dd>
+        <dt class="separado">Saldo a favor aplicado</dt>
+        <dd class="separado">${{ r.ingresos.saldoAplicado }}</dd>
+      </dl>
+    </section>
+
+    <section class="bloque" aria-labelledby="titulo-reservas">
+      <h2 id="titulo-reservas">Reservas</h2>
+      <dl class="lista tarjeta" data-prueba="conteos">
+        <dt>Pagadas</dt>
+        <dd>{{ r.reservas.pagadas }}</dd>
+        <dt>Canceladas</dt>
+        <dd>
+          {{ r.reservas.canceladas }}
+          @if (r.reservas.canceladas > 0) {
+            <span class="secundario">· ${{ r.reservas.saldoPorCancelaciones }} a saldo a favor</span>
+          }
+        </dd>
+        <dt>Expiradas</dt>
+        <dd>{{ r.reservas.expiradas }}</dd>
+        <dt>Rechazadas</dt>
+        <dd>{{ r.reservas.rechazadas }}</dd>
+        <dt>Inasistencias</dt>
+        <dd [class.alerta]="r.reservas.inasistencias > 0">{{ r.reservas.inasistencias }}</dd>
+      </dl>
+    </section>
+
+    <section class="bloque" aria-labelledby="titulo-dias">
+      <h2 id="titulo-dias">Por día</h2>
+      <div class="tarjeta">
+        <table mat-table [dataSource]="dias()" data-prueba="tabla-dias">
+          <ng-container matColumnDef="fecha">
+            <th mat-header-cell *matHeaderCellDef>Fecha</th>
+            <td mat-cell *matCellDef="let dia">{{ fecha(dia.fecha) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="horas">
+            <th mat-header-cell *matHeaderCellDef class="numero">Horas reservadas</th>
+            <td mat-cell *matCellDef="let dia" class="numero">{{ dia.horasReservadas }} h</td>
+          </ng-container>
+          <ng-container matColumnDef="cobrado">
+            <th mat-header-cell *matHeaderCellDef class="numero">Cobrado</th>
+            <td mat-cell *matCellDef="let dia" class="numero">${{ dia.cobrado }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columnasDia; sticky: true"></tr>
+          <tr mat-row *matRowDef="let dia; columns: columnasDia"></tr>
+        </table>
+        @if (r.porDia.length > porPagina) {
+          <mat-paginator [length]="r.porDia.length" [pageSize]="porPagina" [pageIndex]="paginaDia()" [hidePageSize]="true" (page)="paginarDias($event)" />
+        }
+      </div>
+    </section>
+
+    <section class="bloque" aria-labelledby="titulo-inasistentes">
+      <h2 id="titulo-inasistentes">Clientes con inasistencias</h2>
+      <div class="tarjeta">
+        @if (r.inasistentes.length === 0) {
+          <p class="vacio" data-prueba="sin-inasistentes">
+            <mat-icon aria-hidden="true">sentiment_satisfied</mat-icon>
+            Nadie faltó a su reserva en este periodo.
+          </p>
+        } @else {
+          <table mat-table [dataSource]="inasistentes()" matSort [matSortActive]="orden().active" [matSortDirection]="orden().direction" (matSortChange)="ordenar($event)" data-prueba="tabla-inasistentes">
+            <ng-container matColumnDef="nombre">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Cliente</th>
+              <td mat-cell *matCellDef="let c">{{ c.nombre }}</td>
+            </ng-container>
+            <ng-container matColumnDef="telefono">
+              <th mat-header-cell *matHeaderCellDef>Teléfono</th>
+              <td mat-cell *matCellDef="let c">{{ c.telefono || 'No registrado' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="inasistencias">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="numero">Inasistencias</th>
+              <td mat-cell *matCellDef="let c" class="numero">{{ c.inasistencias }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="columnasInasistentes; sticky: true"></tr>
+            <tr mat-row *matRowDef="let c; columns: columnasInasistentes"></tr>
+          </table>
+          @if (r.inasistentes.length > porPagina) {
+            <mat-paginator [length]="r.inasistentes.length" [pageSize]="porPagina" [pageIndex]="paginaInasistentes()" [hidePageSize]="true" (page)="paginarInasistentes($event)" />
+          }
+        }
+      </div>
+    </section>
+  </div>
+} @else if (cargando()) {
+  <div class="cargando" role="status">
+    <mat-spinner diameter="32" aria-hidden="true" />
+    Cargando reporte…
+  </div>
+}

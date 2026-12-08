@@ -28,6 +28,7 @@ describe('Marco', () => {
     expect(texto).toContain('Daniela');
     expect(texto).toContain('Tablero');
     expect(texto).toContain('Canchas y tarifas');
+    expect(texto).toContain('Reportes');
     expect(texto).toContain('Configuración');
   });
 
