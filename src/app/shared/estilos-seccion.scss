@@ -79,3 +79,24 @@ table {
   min-width: 112px;
   margin-left: 4px;
 }
+
+/* Resultado de un comprobante, siempre con texto: el violeta es «En verificación», como en la app. */
+.estado--aprobado {
+  background: var(--cw-fondo-exito);
+  color: var(--cw-verde);
+}
+
+.estado--rechazado {
+  background: var(--cw-fondo-error);
+  color: var(--cw-rojo);
+}
+
+.estado--verificacion {
+  background: #ece7f7;
+  color: var(--cw-violeta);
+}
+
+.secundario {
+  color: var(--cw-texto-suave);
+  font: var(--mat-sys-body-small);
+}

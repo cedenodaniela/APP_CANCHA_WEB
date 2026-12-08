@@ -30,3 +30,17 @@ export function hoyEnElComplejo(ahora: Date = new Date()): string {
 export function fechaLegible(fecha: string): string {
   return FECHA_LARGA.format(new Date(`${fecha}T12:00:00Z`));
 }
+
+const FECHA_HORA = new Intl.DateTimeFormat('es-EC', {
+  timeZone: ZONA_COMPLEJO,
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+/** «8 dic, 15:42» a partir de un instante ISO-8601 del backend, en la hora del complejo. */
+export function fechaHoraLegible(instante: string): string {
+  return FECHA_HORA.format(new Date(instante));
+}

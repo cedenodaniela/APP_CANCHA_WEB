@@ -21,6 +21,11 @@ export const routes: Routes = [
         loadComponent: () => import('./tablero/tablero').then((m) => m.Tablero),
       },
       {
+        path: 'comprobantes',
+        title: 'Comprobantes · CanchApp',
+        loadComponent: () => import('./comprobantes/comprobantes-pagina').then((m) => m.ComprobantesPagina),
+      },
+      {
         path: 'canchas',
         title: 'Canchas y tarifas · CanchApp',
         loadComponent: () => import('./canchas/canchas-pagina').then((m) => m.CanchasPagina),

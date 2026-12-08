@@ -1,0 +1,98 @@
+<div class="acciones">
+  <p>Todos los comprobantes, del más reciente al más antiguo.</p>
+  <mat-button-toggle-group
+    [value]="filtro()"
+    (change)="filtrar($event.value)"
+    hideSingleSelectionIndicator
+    aria-label="Filtrar el historial"
+  >
+    <mat-button-toggle value="TODOS" data-prueba="filtro-TODOS">Todos</mat-button-toggle>
+    <mat-button-toggle value="APROBADOS" data-prueba="filtro-APROBADOS">Aprobados</mat-button-toggle>
+    <mat-button-toggle value="RECHAZADOS" data-prueba="filtro-RECHAZADOS">Rechazados</mat-button-toggle>
+  </mat-button-toggle-group>
+</div>
+
+@if (error(); as mensaje) {
+  <cw-aviso [texto]="mensaje" />
+}
+
+<div class="tarjeta">
+  @if (cargando() && comprobantes().length === 0) {
+    <div class="cargando" role="status">
+      <mat-spinner diameter="32" aria-hidden="true" />
+      Cargando historial…
+    </div>
+  } @else if (comprobantes().length === 0) {
+    <div class="vacio">
+      <mat-icon aria-hidden="true">receipt_long</mat-icon>
+      No hay comprobantes con este filtro.
+    </div>
+  } @else {
+    <table mat-table [dataSource]="comprobantes()">
+      <ng-container matColumnDef="cliente">
+        <th mat-header-cell *matHeaderCellDef>Cliente</th>
+        <td mat-cell *matCellDef="let c">
+          <strong>{{ c.cliente }}</strong>
+          @if (c.subidoEn) {
+            <div class="secundario">Subido {{ fechaHora(c.subidoEn) }}</div>
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="reserva">
+        <th mat-header-cell *matHeaderCellDef>Reserva</th>
+        <td mat-cell *matCellDef="let c">
+          {{ c.cancha }}
+          <div class="secundario">{{ fecha(c.fecha) }} · {{ c.inicio }}–{{ c.fin }}</div>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="monto">
+        <th mat-header-cell *matHeaderCellDef>Monto</th>
+        <td mat-cell *matCellDef="let c">$ {{ monto(c) }}</td>
+      </ng-container>
+      <ng-container matColumnDef="resultado">
+        <th mat-header-cell *matHeaderCellDef>Resultado</th>
+        <td mat-cell *matCellDef="let c">
+          @switch (c.resultado) {
+            @case ('APROBADO') {
+              <span class="estado estado--aprobado"><mat-icon aria-hidden="true">check_circle</mat-icon>Aprobado</span>
+            }
+            @case ('RECHAZADO') {
+              <span class="estado estado--rechazado"><mat-icon aria-hidden="true">cancel</mat-icon>Rechazado</span>
+            }
+            @default {
+              <span class="estado estado--verificacion"><mat-icon aria-hidden="true">hourglass_top</mat-icon>Por revisar</span>
+            }
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="revision">
+        <th mat-header-cell *matHeaderCellDef>Revisión</th>
+        <td mat-cell *matCellDef="let c">
+          @if (c.revisadoPor) {
+            {{ c.revisadoPor }}
+          }
+          @if (c.revisadoEn) {
+            <div class="secundario">{{ fechaHora(c.revisadoEn) }}</div>
+          }
+          @if (c.resultado && !c.revisadoPor && !c.revisadoEn) {
+            <span class="secundario">Sin registro</span>
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="motivo">
+        <th mat-header-cell *matHeaderCellDef>Motivo del rechazo</th>
+        <td mat-cell *matCellDef="let c">{{ c.motivoRechazo ?? '' }}</td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columnas; sticky: true"></tr>
+      <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+    </table>
+    <mat-paginator
+      [length]="total()"
+      [pageSize]="porPagina"
+      [pageIndex]="pagina()"
+      [hidePageSize]="true"
+      (page)="cambiarPagina($event)"
+      aria-label="Páginas del historial"
+    />
+  }
+</div>
