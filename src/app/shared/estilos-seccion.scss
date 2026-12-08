@@ -1,0 +1,81 @@
+// Estilos comunes de las secciones con tabla del panel: barra de acciones arriba, tarjeta blanca
+// con la tabla y su propio scroll horizontal (RNF-11), y estados vacíos y de carga.
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 20px;
+}
+
+.acciones {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  p {
+    flex: 1;
+    margin: 0;
+    color: var(--cw-texto-suave);
+  }
+}
+
+.tarjeta {
+  overflow-x: auto;
+  border: 1px solid var(--cw-borde);
+  border-radius: 16px;
+  background: var(--cw-superficie);
+}
+
+table {
+  width: 100%;
+}
+
+.vacio,
+.cargando {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 16px;
+  color: var(--cw-texto-suave);
+  text-align: center;
+}
+
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font: var(--mat-sys-label-large);
+  white-space: nowrap;
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.estado--activa {
+  background: var(--cw-fondo-exito);
+  color: var(--cw-verde);
+}
+
+.estado--inactiva {
+  background: var(--cw-fondo-error);
+  color: var(--cw-rojo);
+}
+
+.celda-acciones {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
+
+/* Botón de texto al final de la fila: mismo ancho en todas las filas para que las acciones se alineen. */
+.celda-acciones .mat-mdc-outlined-button {
+  min-width: 112px;
+  margin-left: 4px;
+}

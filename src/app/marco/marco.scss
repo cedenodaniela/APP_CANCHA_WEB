@@ -1,0 +1,75 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* Barra superior en negro azulado, como las de la app Android. Los botones de la barra
+   toman el color del texto de la barra. */
+.barra {
+  --mat-toolbar-container-background-color: var(--cw-negro-azulado);
+  --mat-toolbar-container-text-color: #fff;
+  flex: none;
+  gap: 12px;
+  padding: 0 24px;
+}
+
+.barra__logo {
+  width: auto;
+  height: 40px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  background: var(--cw-superficie);
+}
+
+.barra__titulo {
+  font: var(--mat-sys-title-medium);
+  font-weight: 700;
+}
+
+.barra__espacio {
+  flex: 1;
+}
+
+.barra__icono-usuario {
+  color: var(--cw-celeste);
+}
+
+.barra__usuario {
+  margin-right: 8px;
+  font: var(--mat-sys-body-large);
+  color: var(--cw-celeste);
+}
+
+.barra__salir {
+  --mat-button-outlined-outline-color: rgb(255 255 255 / 60%);
+}
+
+.cuerpo {
+  flex: 1;
+  background: var(--cw-fondo);
+}
+
+/* Lo seleccionado en el menú va en negro azulado, como el menú lateral de la app. */
+.menu {
+  --mat-sidenav-container-width: 240px;
+  --mat-sidenav-container-shape: 0;
+  --mat-list-active-indicator-color: var(--cw-negro-azulado);
+  --mat-list-active-indicator-shape: 12px;
+  border-right: 1px solid var(--cw-borde);
+  padding: 12px 8px;
+  box-sizing: border-box;
+
+  .mdc-list-item--activated {
+    --mat-list-list-item-label-text-color: #fff;
+    --mat-list-list-item-leading-icon-color: #fff;
+    --mat-list-list-item-hover-label-text-color: #fff;
+    --mat-list-list-item-hover-leading-icon-color: #fff;
+    --mat-list-list-item-focus-label-text-color: #fff;
+  }
+}
+
+.contenido {
+  padding: 28px 32px;
+  box-sizing: border-box;
+}
