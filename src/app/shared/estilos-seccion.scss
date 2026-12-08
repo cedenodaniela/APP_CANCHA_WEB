@@ -63,6 +63,11 @@ table {
   color: var(--cw-verde);
 }
 
+.estado--pendiente {
+  background: #fbede4;
+  color: var(--cw-naranja);
+}
+
 .estado--inactiva {
   background: var(--cw-fondo-error);
   color: var(--cw-rojo);

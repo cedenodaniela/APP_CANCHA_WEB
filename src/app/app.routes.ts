@@ -10,6 +10,12 @@ export const routes: Routes = [
     loadComponent: () => import('./auth/inicio-sesion').then((m) => m.InicioSesion),
   },
   {
+    // Pública: la abre un administrador invitado, que todavía no tiene contraseña (RF-22).
+    path: 'crear-contrasena',
+    title: 'Crea tu contraseña · CanchApp',
+    loadComponent: () => import('./auth/crear-contrasena').then((m) => m.CrearContrasena),
+  },
+  {
     path: '',
     canActivate: [guardAdministrador],
     loadComponent: () => import('./marco/marco').then((m) => m.Marco),
@@ -29,6 +35,11 @@ export const routes: Routes = [
         path: 'canchas',
         title: 'Canchas y tarifas · CanchApp',
         loadComponent: () => import('./canchas/canchas-pagina').then((m) => m.CanchasPagina),
+      },
+      {
+        path: 'configuracion',
+        title: 'Configuración · CanchApp',
+        loadComponent: () => import('./configuracion/configuracion-pagina').then((m) => m.ConfiguracionPagina),
       },
     ],
   },

@@ -1,0 +1,67 @@
+// Formulario de la pestaña «Complejo»: dos columnas desde 1280 px (datos a la izquierda, políticas
+// a la derecha) y una sola en pantallas más angostas.
+
+.bloques {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.columna {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px 20px 12px;
+  overflow: visible;
+
+  h2 {
+    margin: 0 0 8px;
+    font: var(--mat-sys-title-medium);
+    font-weight: 700;
+  }
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.ayuda {
+  margin: -4px 0 12px;
+  color: var(--cw-texto-suave);
+  font: var(--mat-sys-body-small);
+}
+
+.tipo-cuenta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.etiqueta {
+  font: var(--mat-sys-label-large);
+  color: var(--cw-texto-suave);
+}
+
+mat-button-toggle-group {
+  --mat-standard-button-toggle-height: 44px;
+}
+
+mat-form-field[subscriptSizing='dynamic'] {
+  margin-bottom: 16px;
+}
+
+.interruptor {
+  padding-top: 8px;
+
+  .ayuda {
+    margin: 4px 0 8px;
+  }
+}
