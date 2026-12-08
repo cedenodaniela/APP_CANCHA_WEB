@@ -28,6 +28,7 @@ describe('Marco', () => {
     expect(texto).toContain('Daniela');
     expect(texto).toContain('Tablero');
     expect(texto).toContain('Canchas y tarifas');
+    expect(texto).toContain('Configuración');
   });
 
   it('dado un administrador, cuando cierra sesión, entonces descarta el token y vuelve al inicio de sesión', async () => {

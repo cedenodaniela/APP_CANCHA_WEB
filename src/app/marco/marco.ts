@@ -20,6 +20,7 @@ export const SECCIONES: readonly Seccion[] = [
   { ruta: '/tablero', texto: 'Tablero', icono: 'space_dashboard' },
   { ruta: '/comprobantes', texto: 'Comprobantes', icono: 'receipt_long' },
   { ruta: '/canchas', texto: 'Canchas y tarifas', icono: 'stadium' },
+  { ruta: '/configuracion', texto: 'Configuración', icono: 'settings' },
 ];
 
 /**

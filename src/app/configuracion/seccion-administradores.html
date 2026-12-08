@@ -1,0 +1,116 @@
+<div class="acciones">
+  <p>
+    Cuentas que entran al panel y a la app como administrador. Para recuperar una contraseña olvidada
+    se usa «¿Olvidaste tu contraseña?» en la app.
+  </p>
+  <button mat-flat-button type="button" [disabled]="cargando()" (click)="invitar()" data-prueba="invitar-administrador">
+    <mat-icon aria-hidden="true">person_add</mat-icon>
+    Invitar administrador
+  </button>
+</div>
+
+@if (error(); as mensaje) {
+  <cw-aviso [texto]="mensaje" />
+} @else if (exito(); as mensaje) {
+  <cw-aviso tipo="exito" [texto]="mensaje" />
+}
+
+<div class="tarjeta">
+  @if (cargando()) {
+    <div class="cargando" role="status">
+      <mat-spinner diameter="32" aria-hidden="true" />
+      Cargando administradores…
+    </div>
+  } @else if (administradores().length === 0) {
+    <div class="vacio">
+      <mat-icon aria-hidden="true">group</mat-icon>
+      No hay cuentas de administrador.
+    </div>
+  } @else {
+    <table mat-table [dataSource]="visibles()">
+      <ng-container matColumnDef="nombre">
+        <th mat-header-cell *matHeaderCellDef>Nombre</th>
+        <td mat-cell *matCellDef="let admin">
+          <strong>{{ nombre(admin) }}</strong>
+          @if (admin.cuentaPropia) {
+            <span class="secundario"> · Tu cuenta</span>
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="email">
+        <th mat-header-cell *matHeaderCellDef>Correo</th>
+        <td mat-cell *matCellDef="let admin">{{ admin.email }}</td>
+      </ng-container>
+      <ng-container matColumnDef="estado">
+        <th mat-header-cell *matHeaderCellDef>Estado</th>
+        <td mat-cell *matCellDef="let admin" [attr.data-prueba]="'estado-' + admin.id">
+          @let estado = estadoDe(admin);
+          <span class="estado" [class]="estado.clase">
+            <mat-icon aria-hidden="true">{{ estado.icono }}</mat-icon>
+            {{ estado.texto }}
+          </span>
+          @if (admin.estado === 'INVITADA') {
+            <div class="secundario">
+              @if (admin.invitacionVencida) {
+                La invitación venció. Reenvíala.
+              } @else if (admin.invitacionVenceEn) {
+                La invitación vence el {{ fechaHora(admin.invitacionVenceEn) }}.
+              }
+            </div>
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Acciones</span></th>
+        <td mat-cell *matCellDef="let admin" class="celda-acciones">
+          @if (admin.estado === 'INVITADA') {
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="ocupado() === admin.id"
+              (click)="reenviar(admin)"
+              [attr.data-prueba]="'reenviar-' + admin.id"
+            >
+              Reenviar
+            </button>
+          }
+          @if (!admin.cuentaPropia) {
+            @if (admin.estado === 'INACTIVA') {
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="ocupado() === admin.id"
+                (click)="reactivar(admin)"
+                [attr.data-prueba]="'reactivar-' + admin.id"
+              >
+                Reactivar
+              </button>
+            } @else {
+              <button
+                mat-stroked-button
+                type="button"
+                [disabled]="ocupado() === admin.id"
+                (click)="desactivar(admin)"
+                [attr.data-prueba]="'desactivar-' + admin.id"
+              >
+                Desactivar
+              </button>
+            }
+          }
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columnas; sticky: true"></tr>
+      <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
+    </table>
+    @if (administradores().length > porPagina) {
+      <mat-paginator
+        [length]="administradores().length"
+        [pageSize]="porPagina"
+        [pageIndex]="pagina()"
+        [hidePageSize]="true"
+        (page)="cambiarPagina($event)"
+        aria-label="Páginas de administradores"
+      />
+    }
+  }
+</div>

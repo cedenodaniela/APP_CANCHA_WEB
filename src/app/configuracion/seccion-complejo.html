@@ -1,0 +1,104 @@
+<div class="acciones">
+  <p>Lo que ven los clientes en la app y los parámetros de las reglas de reserva.</p>
+  <button mat-flat-button type="button" [disabled]="cargando() || guardando()" (click)="guardar()" data-prueba="guardar-configuracion">
+    @if (guardando()) {
+      <mat-spinner diameter="18" aria-hidden="true" />
+    } @else {
+      <mat-icon aria-hidden="true">save</mat-icon>
+    }
+    Guardar cambios
+  </button>
+</div>
+
+@if (error(); as mensaje) {
+  <cw-aviso [texto]="mensaje" />
+} @else if (exito(); as mensaje) {
+  <cw-aviso tipo="exito" [texto]="mensaje" />
+}
+
+@if (cargando()) {
+  <div class="tarjeta">
+    <div class="cargando" role="status">
+      <mat-spinner diameter="32" aria-hidden="true" />
+      Cargando configuración…
+    </div>
+  </div>
+} @else {
+  <form class="bloques" [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
+    <div class="columna">
+      <section class="tarjeta bloque" formGroupName="complejo" aria-labelledby="titulo-complejo">
+        <h2 id="titulo-complejo">Datos del complejo</h2>
+        <mat-form-field appearance="outline">
+          <mat-label>Nombre</mat-label>
+          <input matInput formControlName="nombre" maxlength="120" data-prueba="nombre-complejo" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Dirección</mat-label>
+          <input matInput formControlName="direccion" maxlength="200" data-prueba="direccion" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Teléfono</mat-label>
+          <input matInput formControlName="telefono" inputmode="tel" maxlength="20" data-prueba="telefono" />
+        </mat-form-field>
+      </section>
+
+      <section class="tarjeta bloque" formGroupName="datosBancarios" aria-labelledby="titulo-banco">
+        <h2 id="titulo-banco">Datos bancarios</h2>
+        <p class="ayuda">El cliente los ve cuando paga por transferencia.</p>
+        <mat-form-field appearance="outline">
+          <mat-label>Banco</mat-label>
+          <input matInput formControlName="banco" maxlength="100" data-prueba="banco" />
+        </mat-form-field>
+        <div class="tipo-cuenta">
+          <span id="etiqueta-tipo-cuenta" class="etiqueta">Tipo de cuenta</span>
+          <mat-button-toggle-group formControlName="tipoCuenta" aria-labelledby="etiqueta-tipo-cuenta" hideSingleSelectionIndicator>
+            @for (tipo of tiposCuenta; track tipo.valor) {
+              <mat-button-toggle [value]="tipo.valor" [attr.data-prueba]="'tipo-' + tipo.valor">{{ tipo.texto }}</mat-button-toggle>
+            }
+          </mat-button-toggle-group>
+        </div>
+        <mat-form-field appearance="outline">
+          <mat-label>Número de cuenta</mat-label>
+          <input matInput formControlName="numeroCuenta" inputmode="numeric" maxlength="30" data-prueba="numero-cuenta" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Titular de la cuenta</mat-label>
+          <input matInput formControlName="titular" maxlength="120" data-prueba="titular" />
+        </mat-form-field>
+      </section>
+    </div>
+
+    <section class="tarjeta bloque" formGroupName="politica" aria-labelledby="titulo-politicas">
+      <h2 id="titulo-politicas">Políticas de reserva</h2>
+      <p class="ayuda">Los cambios aplican a las reservas nuevas.</p>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Minutos para subir el comprobante</mat-label>
+        <input matInput type="number" formControlName="minutosExpiracion" data-prueba="minutos-expiracion" />
+        <mat-hint>Si no sube el comprobante a tiempo, la reserva por transferencia expira.</mat-hint>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Horas antes para cancelar</mat-label>
+        <input matInput type="number" formControlName="horasPlazoCancelacion" data-prueba="horas-cancelacion" />
+        <mat-hint>Hasta cuántas horas antes del partido puede cancelar el cliente.</mat-hint>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Reservas en efectivo por cliente</mat-label>
+        <input matInput type="number" formControlName="maxReservasEfectivo" data-prueba="max-efectivo" />
+        <mat-hint>Cuántas reservas en efectivo activas puede tener a la vez.</mat-hint>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Días de anticipación</mat-label>
+        <input matInput type="number" formControlName="diasAnticipacion" data-prueba="dias-anticipacion" />
+        <mat-hint>Hasta cuántos días adelante se puede reservar.</mat-hint>
+      </mat-form-field>
+      <div class="interruptor">
+        <mat-slide-toggle formControlName="limitarTrasInasistencia" data-prueba="limitar-inasistencia">
+          Solo transferencia tras una inasistencia
+        </mat-slide-toggle>
+        <p class="ayuda">
+          Si el cliente no asiste a una reserva en efectivo, después solo puede pagar por transferencia.
+        </p>
+      </div>
+    </section>
+  </form>
+}

@@ -14,6 +14,16 @@ export class AuthApi {
     return this.http.post<RespuestaLogin>(`${this.base}/login`, { email, password });
   }
 
+  /**
+   * Crea la contraseña con el token del enlace de invitación (RF-22), el mismo mecanismo de la
+   * recuperación de RF-02. Es público: quien lo usa todavía no puede iniciar sesión.
+   * 400 `ENLACE_INVALIDO` si el enlace ya se usó o venció; 400 `DATOS_INVALIDOS` si la
+   * contraseña no cumple las reglas del registro.
+   */
+  crearContrasena(token: string, password: string): Observable<void> {
+    return this.http.post<void>(`${this.base}/recuperacion/restablecer`, { token, password });
+  }
+
   /** Valida el token con el backend: 401 si falta, es inválido o venció. */
   sesion(): Observable<UsuarioSesion> {
     return this.http.get<UsuarioSesion>(`${this.base}/sesion`);
