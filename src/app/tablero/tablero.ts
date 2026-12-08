@@ -22,7 +22,7 @@ import { Sesion } from '../core/sesion';
       <span class="barra__titulo">Panel de administración</span>
       <span class="barra__espacio"></span>
       <span class="barra__usuario">{{ sesion.usuario()?.nombre }}</span>
-      <button mat-stroked-button type="button" (click)="cerrarSesion()" data-prueba="cerrar-sesion">
+      <button mat-stroked-button class="barra__salir" type="button" (click)="cerrarSesion()" data-prueba="cerrar-sesion">
         <mat-icon aria-hidden="true">logout</mat-icon>
         Cerrar sesión
       </button>
@@ -34,27 +34,35 @@ import { Sesion } from '../core/sesion';
     </main>
   `,
   styles: `
+    /* Barra superior en negro azulado, como las de la app Android. Los botones de la barra
+       toman el color del texto de la barra. */
     .barra {
+      --mat-toolbar-container-background-color: var(--cw-negro-azulado);
+      --mat-toolbar-container-text-color: #fff;
       gap: 16px;
       padding: 0 24px;
-      background: var(--cw-superficie);
-      border-bottom: 1px solid var(--cw-borde);
     }
     .barra__logo {
       width: auto;
       height: 40px;
+      padding: 2px 6px;
+      border-radius: 8px;
+      background: var(--cw-superficie);
     }
     .barra__titulo {
       font: var(--mat-sys-title-medium);
       font-weight: 700;
-      color: var(--cw-verde);
+      color: #fff;
     }
     .barra__espacio {
       flex: 1;
     }
     .barra__usuario {
       font: var(--mat-sys-body-large);
-      color: var(--cw-texto-suave);
+      color: var(--cw-celeste);
+    }
+    .barra__salir {
+      --mat-button-outlined-outline-color: rgb(255 255 255 / 60%);
     }
     .contenido {
       padding: 32px 24px;
