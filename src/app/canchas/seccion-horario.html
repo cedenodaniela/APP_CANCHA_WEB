@@ -1,0 +1,61 @@
+<div class="acciones">
+  <p>Horario de atención del complejo para cada día. Los clientes reservan dentro de este horario.</p>
+  <button mat-flat-button type="button" [disabled]="cargando() || guardando()" (click)="guardar()" data-prueba="guardar-horario">
+    @if (guardando()) {
+      <mat-spinner diameter="18" aria-hidden="true" />
+    } @else {
+      <mat-icon aria-hidden="true">save</mat-icon>
+    }
+    Guardar horario
+  </button>
+</div>
+
+@if (error(); as mensaje) {
+  <cw-aviso [texto]="mensaje" />
+} @else if (exito(); as mensaje) {
+  <cw-aviso tipo="exito" [texto]="mensaje" />
+}
+
+<div class="tarjeta">
+  @if (cargando()) {
+    <div class="cargando" role="status">
+      <mat-spinner diameter="32" aria-hidden="true" />
+      Cargando horario…
+    </div>
+  } @else {
+    <ul class="dias">
+      @for (dia of dias(); track dia.dia) {
+        <li class="dia" [attr.data-prueba]="'dia-' + dia.dia">
+          <span class="dia__nombre">{{ nombreDia[dia.dia] }}</span>
+          <mat-slide-toggle
+            [checked]="dia.abierto"
+            (change)="cambiar(dia, { abierto: $event.checked })"
+            [attr.aria-label]="'Abierto el ' + nombreDia[dia.dia]"
+          >
+            {{ dia.abierto ? 'Abierto' : 'Cerrado' }}
+          </mat-slide-toggle>
+          @if (dia.abierto) {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Apertura</mat-label>
+              <mat-select [value]="dia.apertura" (valueChange)="cambiar(dia, { apertura: $event })">
+                @for (hora of horas; track hora) {
+                  <mat-option [value]="hora">{{ hora }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Cierre</mat-label>
+              <mat-select [value]="dia.cierre" (valueChange)="cambiar(dia, { cierre: $event })">
+                @for (hora of horas; track hora) {
+                  <mat-option [value]="hora">{{ hora }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          } @else {
+            <span class="dia__cerrado">Sin atención</span>
+          }
+        </li>
+      }
+    </ul>
+  }
+</div>

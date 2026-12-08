@@ -1,0 +1,28 @@
+.dias {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dia {
+  display: grid;
+  grid-template-columns: 140px 160px 180px 180px;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--cw-borde);
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.dia__nombre {
+  font: var(--mat-sys-title-small);
+  font-weight: 700;
+}
+
+.dia__cerrado {
+  grid-column: span 2;
+  color: var(--cw-texto-suave);
+}
