@@ -1,0 +1,51 @@
+<header class="encabezado">
+  <div>
+    <h1>Tablero</h1>
+    <p>
+      Hola, {{ sesion.usuario()?.nombre }}.
+      @if (datos(); as d) {
+        Así va el {{ fecha(d.fecha) }}.
+      }
+    </p>
+  </div>
+</header>
+
+@if (error(); as mensaje) {
+  <cw-aviso [texto]="mensaje" />
+}
+
+<section class="indicadores" aria-label="Indicadores de hoy">
+  @if (datos(); as d) {
+    <article class="indicador" data-prueba="indicador-reservas">
+      <mat-icon aria-hidden="true">event</mat-icon>
+      <h2>Reservas del día</h2>
+      <p class="valor">{{ d.reservasDelDia }}</p>
+      <p class="pie">Pendientes, confirmadas y pagadas</p>
+    </article>
+    <article class="indicador" data-prueba="indicador-ocupacion">
+      <mat-icon aria-hidden="true">donut_large</mat-icon>
+      <h2>Ocupación del día</h2>
+      <p class="valor">{{ d.ocupacion.porcentaje }} %</p>
+      <p class="pie">{{ d.ocupacion.horasReservadas }} de {{ d.ocupacion.horasDisponibles }} h reservadas</p>
+    </article>
+    <a class="indicador indicador--enlace" routerLink="/comprobantes" data-prueba="indicador-comprobantes">
+      <mat-icon aria-hidden="true">receipt_long</mat-icon>
+      <h2>Comprobantes por verificar</h2>
+      <p class="valor" [class.valor--atencion]="d.comprobantesPorVerificar > 0">{{ d.comprobantesPorVerificar }}</p>
+      <p class="pie">Ir a verificar <mat-icon aria-hidden="true" inline>arrow_forward</mat-icon></p>
+    </a>
+    <article class="indicador" data-prueba="indicador-cobrado">
+      <mat-icon aria-hidden="true">payments</mat-icon>
+      <h2>Cobrado del día</h2>
+      <p class="valor">${{ d.cobrado.total }}</p>
+      <p class="pie">Transferencias ${{ d.cobrado.transferencias }} · Efectivo ${{ d.cobrado.efectivo }}</p>
+    </article>
+  } @else if (!error()) {
+    <div class="cargando" role="status">
+      <mat-spinner diameter="28" aria-hidden="true" />
+      Cargando indicadores…
+    </div>
+  }
+</section>
+
+<cw-agenda-semanal (cambio)="cargar()" />

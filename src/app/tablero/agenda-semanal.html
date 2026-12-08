@@ -1,0 +1,96 @@
+<section class="agenda" aria-labelledby="titulo-agenda">
+  <div class="barra">
+    <h2 id="titulo-agenda">Agenda semanal</h2>
+    <div class="navegacion">
+      <button mat-icon-button type="button" aria-label="Semana anterior" matTooltip="Semana anterior" [disabled]="cargando()" (click)="moverSemana(-1)" data-prueba="semana-anterior">
+        <mat-icon aria-hidden="true">chevron_left</mat-icon>
+      </button>
+      <span class="rango" aria-live="polite" data-prueba="rango-semana">{{ rango() }}</span>
+      <button mat-icon-button type="button" aria-label="Semana siguiente" matTooltip="Semana siguiente" [disabled]="cargando()" (click)="moverSemana(1)" data-prueba="semana-siguiente">
+        <mat-icon aria-hidden="true">chevron_right</mat-icon>
+      </button>
+      @if (!esEstaSemana()) {
+        <button mat-stroked-button type="button" [disabled]="cargando()" (click)="irAEstaSemana()" data-prueba="esta-semana">Esta semana</button>
+      }
+    </div>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="filtro">
+      <mat-label>Cancha</mat-label>
+      <mat-select [value]="canchaId()" (valueChange)="filtrar($event)" data-prueba="filtro-cancha">
+        <mat-option [value]="null">Todas las canchas</mat-option>
+        @for (cancha of semana()?.canchas ?? []; track cancha.id) {
+          <mat-option [value]="cancha.id">{{ cancha.nombre }}{{ cancha.activa ? '' : ' (inactiva)' }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  @if (error(); as mensaje) {
+    <cw-aviso [texto]="mensaje" />
+  } @else if (exito(); as mensaje) {
+    <cw-aviso tipo="exito" [texto]="mensaje" />
+  }
+
+  <div class="tarjeta" [class.tarjeta--cargando]="cargando() && semana()">
+    @if (cargando() && !semana()) {
+      <div class="vacio" role="status">
+        <mat-spinner diameter="32" aria-hidden="true" />
+        Cargando agenda…
+      </div>
+    } @else if (filas().length === 0 || columnas().length === 0) {
+      <div class="vacio">
+        <mat-icon aria-hidden="true">event_busy</mat-icon>
+        No hay canchas activas ni horario de atención esta semana.
+      </div>
+    } @else {
+      <div class="grilla" role="grid" [attr.aria-label]="'Agenda de la semana ' + rango()" [style.min-width.px]="anchoMinimo()" [style.grid-template-columns]="plantillaColumnas()" [style.grid-template-rows]="plantillaFilas()">
+        <div class="esquina" [style.grid-row]="'1 / span ' + filasEncabezado"></div>
+        @for (col of columnas(); track col.dia.fecha + '-' + col.cancha.id; let i = $index) {
+          @if (col.inicioDeDia) {
+            <div class="dia" [class.dia--hoy]="esHoy(col.dia.fecha)" [style.grid-column]="i + 2 + ' / span ' + canchasVisibles().length" role="columnheader">
+              {{ diaDeSemana(col.dia.fecha) }}
+            </div>
+          }
+          <div class="cancha" [class.inicio-dia]="col.inicioDeDia" [style.grid-column]="i + 2" [style.grid-row]="2">{{ col.cancha.nombre }}</div>
+        }
+        @for (minuto of filas(); track minuto; let f = $index) {
+          <div class="hora" [style.grid-row]="f + filasEncabezado + 1">{{ hora(minuto) }}</div>
+          @for (col of columnas(); track col.dia.fecha + '-' + col.cancha.id; let i = $index) {
+            <div class="celda" [class.inicio-dia]="col.inicioDeDia" [style.grid-column]="i + 2" [style.grid-row]="f + filasEncabezado + 1"></div>
+          }
+        }
+        @for (pieza of piezas(); track pieza.clave) {
+          @if (pieza.reserva; as reserva) {
+            <button
+              type="button"
+              class="pieza reserva"
+              [class]="clase(reserva)"
+              [style.grid-column]="pieza.columna"
+              [style.grid-row]="pieza.fila + ' / span ' + pieza.filas"
+              [attr.aria-label]="pieza.texto + ', ' + pieza.detalle + '. Ver detalle'"
+              (click)="abrir(reserva)"
+              [attr.data-prueba]="'reserva-' + reserva.id"
+            >
+              <span class="pieza__estado">{{ pieza.texto }}</span>
+              <span class="pieza__detalle">{{ reserva.inicio }} – {{ reserva.fin }}</span>
+              <span class="pieza__detalle">{{ reserva.cliente }}</span>
+            </button>
+          } @else {
+            <div
+              class="pieza"
+              [class.bloqueo]="pieza.tipo === 'bloqueo'"
+              [class.cerrado]="pieza.tipo === 'cerrado'"
+              [style.grid-column]="pieza.columna"
+              [style.grid-row]="pieza.fila + ' / span ' + pieza.filas"
+              [matTooltip]="pieza.detalle"
+            >
+              <span class="pieza__estado">{{ pieza.texto }}</span>
+              @if (pieza.tipo === 'bloqueo') {
+                <span class="pieza__detalle">{{ pieza.detalle }}</span>
+              }
+            </div>
+          }
+        }
+      </div>
+    }
+  </div>
+</section>

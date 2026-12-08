@@ -44,3 +44,24 @@ const FECHA_HORA = new Intl.DateTimeFormat('es-EC', {
 export function fechaHoraLegible(instante: string): string {
   return FECHA_HORA.format(new Date(instante));
 }
+
+/** «AAAA-MM-DD» movida `dias` días en el calendario (aritmética de fechas, sin zona horaria). */
+export function sumarDias(fecha: string, dias: number): string {
+  const d = new Date(`${fecha}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + dias);
+  return d.toISOString().slice(0, 10);
+}
+
+const DIA_DE_SEMANA = new Intl.DateTimeFormat('es-EC', { timeZone: 'UTC', weekday: 'short', day: 'numeric' });
+const DIA_Y_MES = new Intl.DateTimeFormat('es-EC', { timeZone: 'UTC', day: 'numeric', month: 'short' });
+
+/** «lun 8» para el encabezado de una columna de la agenda. */
+export function diaDeSemana(fecha: string): string {
+  return DIA_DE_SEMANA.format(new Date(`${fecha}T12:00:00Z`)).replace(',', '');
+}
+
+/** «8 dic – 14 dic 2026» para el rango de una semana. */
+export function rangoLegible(desde: string, hasta: string): string {
+  const anio = hasta.slice(0, 4);
+  return `${DIA_Y_MES.format(new Date(`${desde}T12:00:00Z`))} – ${DIA_Y_MES.format(new Date(`${hasta}T12:00:00Z`))} ${anio}`;
+}
