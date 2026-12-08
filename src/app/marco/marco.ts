@@ -18,6 +18,7 @@ interface Seccion {
 /** Secciones del panel en el orden de la iteración 5; se agregan a medida que existen. */
 export const SECCIONES: readonly Seccion[] = [
   { ruta: '/tablero', texto: 'Tablero', icono: 'space_dashboard' },
+  { ruta: '/comprobantes', texto: 'Comprobantes', icono: 'receipt_long' },
   { ruta: '/canchas', texto: 'Canchas y tarifas', icono: 'stadium' },
 ];
 

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } 
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatPaginatorIntl, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -10,6 +10,7 @@ import { forkJoin } from 'rxjs';
 import { mensajeDe } from '../core/errores';
 import { fechaLegible } from '../core/zona-horaria';
 import { Aviso } from '../shared/aviso';
+import { PaginadorEnEspanol } from '../shared/paginador-es';
 import { confirmar } from '../shared/dialogo-confirmacion';
 import { CanchasApi } from './canchas-api';
 import { DialogoBloqueo } from './dialogo-bloqueo';
@@ -34,6 +35,8 @@ export const BLOQUEOS_POR_PAGINA = 10;
     Aviso,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  // El paginador se traduce aquí y no en app.config, para no cargarlo antes de que se use.
+  providers: [{ provide: MatPaginatorIntl, useClass: PaginadorEnEspanol }],
   templateUrl: './seccion-bloqueos.html',
   styleUrl: '../shared/estilos-seccion.scss',
 })

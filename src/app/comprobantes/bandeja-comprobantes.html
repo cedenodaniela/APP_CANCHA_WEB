@@ -1,0 +1,122 @@
+<div class="acciones">
+  <p>Del que espera más al más reciente. Compara el monto con la cuenta del complejo antes de aprobar.</p>
+  <button mat-stroked-button type="button" [disabled]="cargando()" (click)="recargar()" data-prueba="recargar">
+    <mat-icon aria-hidden="true">refresh</mat-icon>
+    Actualizar
+  </button>
+</div>
+
+@if (error(); as mensaje) {
+  <cw-aviso [texto]="mensaje" data-prueba="aviso-error" />
+} @else if (exito(); as mensaje) {
+  <cw-aviso tipo="exito" [texto]="mensaje" />
+}
+
+@if (cargando() && pendientes().length === 0) {
+  <div class="tarjeta cargando" role="status">
+    <mat-spinner diameter="32" aria-hidden="true" />
+    Cargando comprobantes…
+  </div>
+} @else if (pendientes().length === 0) {
+  <div class="tarjeta vacio">
+    <mat-icon aria-hidden="true">task_alt</mat-icon>
+    No hay comprobantes por revisar.
+  </div>
+} @else {
+  <div class="bandeja">
+    <ul class="lista tarjeta" aria-label="Comprobantes por revisar">
+      @for (c of pendientes(); track c.reservaId) {
+        <li>
+          <button
+            type="button"
+            class="item"
+            [class.item--elegido]="c.reservaId === elegidoId()"
+            [attr.aria-current]="c.reservaId === elegidoId() ? 'true' : null"
+            (click)="elegir(c)"
+            [attr.data-prueba]="'pendiente-' + c.reservaId"
+          >
+            <span class="item__fila">
+              <strong>{{ c.cliente }}</strong>
+              <span class="item__monto">$ {{ monto(c) }}</span>
+            </span>
+            <span class="item__detalle">{{ c.cancha }} · {{ fecha(c.fecha) }} · {{ c.inicio }}–{{ c.fin }}</span>
+            <span class="item__fila">
+              @if (c.subidoEn) {
+                <span class="item__subido">Subido {{ fechaHora(c.subidoEn) }}</span>
+              }
+              @if (c.cancelacionSolicitada) {
+                <span class="estado estado--pendiente">
+                  <mat-icon aria-hidden="true">priority_high</mat-icon>Pidió cancelar
+                </span>
+              }
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+
+    @if (elegido(); as c) {
+      <section class="detalle" aria-label="Comprobante elegido">
+        <div class="datos tarjeta">
+          <dl>
+            <div>
+              <dt>Cliente</dt>
+              <dd>{{ c.cliente }}@if (c.telefono) { · {{ c.telefono }} }</dd>
+            </div>
+            <div>
+              <dt>Reserva</dt>
+              <dd>{{ c.cancha }} · {{ fecha(c.fecha) }} · {{ c.inicio }}–{{ c.fin }}</dd>
+            </div>
+            <div>
+              <dt>Monto esperado</dt>
+              <dd class="monto" data-prueba="monto-esperado">$ {{ monto(c) }}</dd>
+            </div>
+            @if (c.montoEsperado && c.montoEsperado !== c.total) {
+              <div>
+                <dt>Total de la reserva</dt>
+                <dd>$ {{ c.total }} (el resto se pagó con saldo a favor)</dd>
+              </div>
+            }
+          </dl>
+          @if (c.cancelacionSolicitada) {
+            <cw-aviso
+              tipo="error"
+              texto="El cliente pidió cancelar esta reserva mientras esperaba la verificación. Revísala primero."
+            />
+          }
+          @if (imagen() === 'error') {
+            <p class="nota">Para aprobar o rechazar, primero tiene que cargar el comprobante.</p>
+          }
+          <div class="botones">
+            <button
+              mat-stroked-button
+              type="button"
+              class="boton-rechazar"
+              [disabled]="enviando() || imagen() !== 'lista'"
+              (click)="rechazar(c)"
+              data-prueba="rechazar"
+            >
+              <mat-icon aria-hidden="true">close</mat-icon>
+              Rechazar
+            </button>
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="enviando() || imagen() !== 'lista'"
+              (click)="aprobar(c)"
+              data-prueba="aprobar"
+            >
+              @if (enviando()) {
+                <mat-spinner diameter="18" aria-hidden="true" />
+              } @else {
+                <mat-icon aria-hidden="true">check</mat-icon>
+              }
+              Aprobar
+            </button>
+          </div>
+        </div>
+        <cw-visor-comprobante [reservaId]="c.reservaId" (estadoCambio)="imagen.set($event)" />
+      </section>
+    }
+  </div>
+}
