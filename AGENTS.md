@@ -28,7 +28,7 @@ src/app/
 - **La UI no calcula reglas de negocio.** Totales, plazos, límites y estados llegan resueltos desde la API. Si falta un dato derivado, se agrega al DTO del backend.
 - Se muestra el `mensaje` de los errores `{codigo, mensaje}` del backend (`core/errores.ts`); el panel solo tiene textos de respaldo.
 - Ninguna pantalla se muestra antes de validar la sesión y el rol `ADMINISTRADOR` (`core/guard-administrador.ts`).
-- Estados con **texto y color**. Paleta en `src/styles.scss` (`--cw-verde`, `--cw-azul`, `--cw-naranja`, `--cw-rojo`, `--cw-fondo`), la misma de la app.
+- Estados con **texto y color**. Paleta en `src/styles.scss` (`--cw-negro-azulado`, `--cw-verde`, `--cw-verde-tierno`, `--cw-celeste`, `--cw-violeta`, `--cw-naranja`, `--cw-rojo`, `--cw-fondo`), la misma de la app (`ui/theme/Color.kt`).
 - Fechas con `Intl.DateTimeFormat` y `timeZone: 'America/Guayaquil'`, nunca la zona del navegador.
 - Tablas paginadas, con orden y filtros. Responsive desde 1280 × 720 (RNF-11).
 - Confirmación explícita antes de acciones destructivas. El CSV lo genera el backend.
