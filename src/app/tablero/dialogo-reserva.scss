@@ -1,0 +1,106 @@
+cw-aviso {
+  margin-bottom: 12px;
+}
+
+.contenido {
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr);
+  gap: 20px;
+  width: 420px;
+  max-width: 100%;
+}
+
+.con-comprobante {
+  grid-template-columns: 300px minmax(360px, 1fr);
+  width: 760px;
+}
+
+.datos {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 8px 12px;
+  margin: 0;
+  align-content: start;
+
+  dt {
+    color: var(--cw-texto-suave);
+    font: var(--mat-sys-label-large);
+  }
+
+  dd {
+    margin: 0;
+    font: var(--mat-sys-body-medium);
+  }
+}
+
+.visor {
+  height: 420px;
+}
+
+.estado {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font: var(--mat-sys-label-large);
+}
+
+.reserva--pendiente {
+  background: #fbede4;
+  color: var(--cw-naranja);
+}
+
+.reserva--verificacion {
+  background: #ece7f7;
+  color: var(--cw-violeta);
+}
+
+.reserva--confirmada {
+  background: var(--cw-fondo-exito);
+  color: var(--cw-verde);
+}
+
+.reserva--cerrada {
+  background: #eef2f5;
+  color: var(--cw-texto-suave);
+}
+
+.reserva--alerta {
+  background: var(--cw-fondo-error);
+  color: var(--cw-rojo);
+}
+
+.nota {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0 0;
+  color: var(--cw-texto-suave);
+  font: var(--mat-sys-body-small);
+
+  mat-icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.secundario {
+  color: var(--cw-texto-suave);
+  font: var(--mat-sys-body-small);
+}
+
+.espacio {
+  flex: 1;
+}
+
+.peligro {
+  color: var(--cw-rojo);
+}
+
+mat-spinner {
+  display: inline-block;
+  margin-right: 6px;
+  vertical-align: middle;
+  --mat-progress-spinner-active-indicator-color: currentColor;
+}

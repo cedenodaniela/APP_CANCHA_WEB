@@ -9,6 +9,8 @@ export interface DatosConfirmacion {
   titulo: string;
   mensaje: string;
   confirmar: string;
+  /** Texto del botón que cierra sin hacer nada; «Cancelar» si no se indica. */
+  volver?: string;
   /** Pinta el botón de confirmar en rojo. */
   destructiva?: boolean;
 }
@@ -25,7 +27,7 @@ export interface DatosConfirmacion {
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button type="button" [mat-dialog-close]="false" data-prueba="cancelar-confirmacion">
-        Cancelar
+        {{ datos.volver ?? 'Cancelar' }}
       </button>
       <button
         mat-flat-button

@@ -1,31 +1,48 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { RouterLink } from '@angular/router';
+import { mensajeDe } from '../core/errores';
 import { Sesion } from '../core/sesion';
+import { fechaLegible } from '../core/zona-horaria';
+import { Aviso } from '../shared/aviso';
+import { AgendaSemanal } from './agenda-semanal';
+import { Tablero as DatosTablero } from './modelos';
+import { TableroApi } from './tablero-api';
 
 /**
- * Pantalla 13 · Tablero (provisional).
+ * Pantalla 13 · Tablero y agenda semanal (RF-19, CU-21).
  *
- * Por ahora solo confirma que el administrador entró (RF-18). El tablero y la agenda
- * semanal se construyen en RF-19.
+ * Arriba, los cuatro indicadores de hoy tal como los calcula el backend: reservas, ocupación,
+ * comprobantes por verificar y cobrado del día. Abajo, la agenda de la semana. Los ingresos
+ * completos, con el saldo a favor aplicado, están en los reportes (RF-17).
  */
 @Component({
   selector: 'cw-tablero',
+  imports: [MatIconModule, MatProgressSpinnerModule, RouterLink, Aviso, AgendaSemanal],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <h1>Tablero</h1>
-    <p>Hola, {{ sesion.usuario()?.nombre }}. Esta pantalla se construye en RF-19.</p>
-  `,
-  styles: `
-    h1 {
-      margin: 0 0 8px;
-      font: var(--mat-sys-headline-medium);
-      font-weight: 700;
-    }
-    p {
-      margin: 0;
-      color: var(--cw-texto-suave);
-    }
-  `,
+  templateUrl: './tablero.html',
+  styleUrl: './tablero.scss',
 })
-export class Tablero {
+export class Tablero implements OnInit {
+  private readonly api = inject(TableroApi);
   protected readonly sesion = inject(Sesion);
+
+  protected readonly datos = signal<DatosTablero | null>(null);
+  protected readonly error = signal<string | null>(null);
+  protected readonly fecha = fechaLegible;
+
+  ngOnInit(): void {
+    this.cargar();
+  }
+
+  protected cargar(): void {
+    this.api.tablero().subscribe({
+      next: (datos) => {
+        this.datos.set(datos);
+        this.error.set(null);
+      },
+      error: (error: unknown) => this.error.set(mensajeDe(error)),
+    });
+  }
 }

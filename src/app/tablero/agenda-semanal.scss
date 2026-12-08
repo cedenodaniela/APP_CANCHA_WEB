@@ -1,0 +1,216 @@
+// Agenda semanal: una grilla CSS con el día y la cancha arriba y una fila por bloque. La tarjeta
+// hace scroll propio en pantallas angostas (RNF-11) y los encabezados quedan fijos al desplazarse.
+
+:host {
+  display: block;
+}
+
+.barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-bottom: 12px;
+
+  h2 {
+    margin: 0;
+    font: var(--mat-sys-title-large);
+    font-weight: 700;
+  }
+}
+
+.navegacion {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+}
+
+.rango {
+  min-width: 170px;
+  font: var(--mat-sys-title-small);
+  text-align: center;
+}
+
+.filtro {
+  width: 220px;
+}
+
+cw-aviso {
+  margin-bottom: 12px;
+}
+
+.tarjeta {
+  max-height: 70vh;
+  overflow: auto;
+  border: 1px solid var(--cw-borde);
+  border-radius: 16px;
+  background: var(--cw-superficie);
+  transition: opacity 120ms;
+}
+
+.tarjeta--cargando {
+  opacity: 0.6;
+}
+
+.vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 40px 16px;
+  color: var(--cw-texto-suave);
+}
+
+.grilla {
+  display: grid;
+}
+
+.esquina,
+.dia,
+.cancha {
+  position: sticky;
+  z-index: 2;
+  background: var(--cw-superficie);
+}
+
+.esquina {
+  top: 0;
+  left: 0;
+  z-index: 3;
+  grid-column: 1;
+}
+
+.dia {
+  top: 0;
+  grid-row: 1;
+  box-sizing: border-box;
+  // Misma altura que el `top` de `.cancha`: sin hueco por donde se asomen las piezas al desplazar.
+  height: 38px;
+  padding: 10px 4px 4px;
+  border-left: 1px solid var(--cw-borde);
+  font: var(--mat-sys-title-small);
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.dia--hoy {
+  color: var(--cw-verde);
+  font-weight: 700;
+}
+
+.cancha {
+  top: 38px;
+  padding: 2px 4px 8px;
+  border-bottom: 1px solid var(--cw-borde);
+  color: var(--cw-texto-suave);
+  font: var(--mat-sys-label-small);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.hora {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  grid-column: 1;
+  padding: 2px 8px 0 0;
+  background: var(--cw-superficie);
+  color: var(--cw-texto-suave);
+  font: var(--mat-sys-label-small);
+  text-align: right;
+}
+
+.celda {
+  border-top: 1px solid #eef3f7;
+}
+
+.inicio-dia {
+  border-left: 1px solid var(--cw-borde);
+}
+
+.pieza {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  margin: 2px 3px;
+  padding: 4px 6px;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-left-width: 4px;
+  border-radius: 8px;
+  font: var(--mat-sys-label-small);
+  text-align: left;
+}
+
+button.pieza {
+  cursor: pointer;
+  font-family: inherit;
+
+  &:hover {
+    filter: brightness(0.96);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--cw-negro-azulado);
+    outline-offset: 1px;
+  }
+}
+
+.pieza__estado {
+  font-weight: 700;
+}
+
+.pieza__detalle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reserva--pendiente {
+  border-color: var(--cw-naranja);
+  background: #fbede4;
+  color: #7a3910;
+}
+
+.reserva--verificacion {
+  border-color: var(--cw-violeta);
+  background: #ece7f7;
+  color: #3f2a78;
+}
+
+.reserva--confirmada {
+  border-color: var(--cw-verde);
+  background: var(--cw-fondo-exito);
+  color: var(--cw-verde-oscuro);
+}
+
+.reserva--cerrada {
+  border-color: var(--cw-texto-suave);
+  background: #eef2f5;
+  color: var(--cw-texto-suave);
+}
+
+.reserva--alerta {
+  border-color: var(--cw-rojo);
+  background: var(--cw-fondo-error);
+  color: var(--cw-rojo);
+}
+
+.bloqueo {
+  border-color: #8a96a3;
+  background: repeating-linear-gradient(135deg, #eef2f5 0 6px, #e2e8ee 6px 12px);
+  color: var(--cw-texto-suave);
+}
+
+.cerrado {
+  // Arriba, no centrado: la columna mide todo el día y el centro queda fuera de vista.
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 16px;
+  border: 0;
+  background: repeating-linear-gradient(135deg, #f6f8fa 0 6px, #eef2f5 6px 12px);
+  color: var(--cw-texto-suave);
+}
