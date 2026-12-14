@@ -57,6 +57,21 @@
   }
 }
 
+.barra__perfil {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 8px;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    background: rgb(255 255 255 / 10%);
+  }
+}
+
 .barra__icono-usuario {
   color: var(--cw-celeste);
 }

@@ -42,6 +42,11 @@ export const routes: Routes = [
         loadComponent: () => import('./reportes/reportes-pagina').then((m) => m.ReportesPagina),
       },
       {
+        path: 'perfil',
+        title: 'Mi perfil · CanchApp',
+        loadComponent: () => import('./perfil/perfil-pagina').then((m) => m.PerfilPagina),
+      },
+      {
         path: 'configuracion',
         title: 'Configuración · CanchApp',
         loadComponent: () => import('./configuracion/configuracion-pagina').then((m) => m.ConfiguracionPagina),
