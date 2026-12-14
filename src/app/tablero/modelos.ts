@@ -12,6 +12,7 @@ export type EstadoReserva =
   | 'PENDIENTE_COMPROBANTE'
   | 'EN_VERIFICACION'
   | 'CONFIRMADA'
+  | 'POR_CERRAR'
   | 'PAGADA'
   | 'COMPLETADA'
   | 'NO_ASISTIO'
@@ -26,6 +27,8 @@ export const ESTADO_RESERVA: Record<EstadoReserva, { texto: string; clase: strin
   PENDIENTE_COMPROBANTE: { texto: 'Pendiente de comprobante', clase: 'reserva--pendiente' },
   EN_VERIFICACION: { texto: 'En verificación', clase: 'reserva--verificacion' },
   CONFIRMADA: { texto: 'Confirmada', clase: 'reserva--confirmada' },
+  /** Efectivo que terminó sin pago ni inasistencia registrados (DERCAS 0.8): espera que el administrador la cierre. */
+  POR_CERRAR: { texto: 'Por cerrar', clase: 'reserva--pendiente' },
   PAGADA: { texto: 'Pagada', clase: 'reserva--confirmada' },
   COMPLETADA: { texto: 'Completada', clase: 'reserva--cerrada' },
   NO_ASISTIO: { texto: 'No asistió', clase: 'reserva--alerta' },
@@ -69,6 +72,10 @@ export interface ReservaSemana {
   cancelable: boolean;
   /** Hay un comprobante de transferencia que se puede abrir (RF-20). */
   tieneComprobante: boolean;
+  /** El backend dice si se puede registrar ahora el pago en efectivo: confirmada o por cerrar (RF-10). */
+  cobrable: boolean;
+  /** El backend dice si ya se puede marcar «No asistió»: desde la hora de inicio (RN-08, DERCAS 0.8). */
+  inasistenciaMarcable: boolean;
 }
 
 export interface BloqueoSemana {

@@ -23,6 +23,8 @@ function reserva(cambios: Partial<ReservaSemana> = {}): ReservaSemana {
     telefono: '0991234567',
     cancelable: true,
     tieneComprobante: false,
+    cobrable: true,
+    inasistenciaMarcable: true,
     ...cambios,
   };
 }
@@ -73,7 +75,7 @@ describe('DialogoReserva', () => {
   });
 
   it('dada una reserva cancelable, cuando confirma la cancelación, entonces la cancela y cierra con el saldo acreditado', async () => {
-    await abrir(reserva({ metodoPago: 'TRANSFERENCIA', estado: 'PAGADA' }));
+    await abrir(reserva({ metodoPago: 'TRANSFERENCIA', estado: 'PAGADA', cobrable: false, inasistenciaMarcable: false }));
 
     await pulsar(fixture, 'cancelar-reserva');
     expect(textoDelDocumento()).toContain('no se devuelve dinero');
@@ -119,7 +121,9 @@ describe('DialogoReserva', () => {
   });
 
   it('dada una reserva en verificación, entonces no ofrece cancelar y lleva a verificar el comprobante', async () => {
-    await abrir(reserva({ estado: 'EN_VERIFICACION', metodoPago: 'TRANSFERENCIA', cancelable: false, tieneComprobante: true }));
+    await abrir(
+      reserva({ estado: 'EN_VERIFICACION', metodoPago: 'TRANSFERENCIA', cancelable: false, tieneComprobante: true, cobrable: false, inasistenciaMarcable: false }),
+    );
 
     expect(elemento('cancelar-reserva')).toBeNull();
     expect(elemento('ir-a-verificar')).not.toBeNull();
@@ -127,7 +131,7 @@ describe('DialogoReserva', () => {
   });
 
   it('dada una reserva con comprobante, cuando pulsa «Ver comprobante», entonces descarga la imagen con sesión', async () => {
-    await abrir(reserva({ estado: 'PAGADA', metodoPago: 'TRANSFERENCIA', tieneComprobante: true }));
+    await abrir(reserva({ estado: 'PAGADA', metodoPago: 'TRANSFERENCIA', tieneComprobante: true, cobrable: false, inasistenciaMarcable: false }));
 
     await pulsar(fixture, 'ver-comprobante');
     http.expectOne(`${API}/reservas/7/comprobante`).flush(new Blob(['x'], { type: 'image/webp' }));
@@ -197,10 +201,29 @@ describe('DialogoReserva', () => {
     });
 
     it('dada una reserva por transferencia o ya pagada, entonces no ofrece cobrar en efectivo', async () => {
-      await abrir(reserva({ metodoPago: 'EFECTIVO', estado: 'PAGADA' }));
+      await abrir(reserva({ metodoPago: 'EFECTIVO', estado: 'PAGADA', cobrable: false, inasistenciaMarcable: false }));
 
       expect(elemento('registrar-pago')).toBeNull();
       expect(elemento('marcar-inasistencia')).toBeNull();
+    });
+
+    it('dada una reserva en efectivo que todavía no empieza, entonces ofrece el pago pero no «No asistió» y dice desde cuándo (DERCAS 0.8)', async () => {
+      await abrir(reserva({ inasistenciaMarcable: false }));
+
+      expect(elemento('registrar-pago')).not.toBeNull();
+      expect(elemento('marcar-inasistencia')).toBeNull();
+      expect(elemento('nota-cobro')?.textContent).toContain('desde las 18:00');
+    });
+
+    it('dada una reserva por cerrar, entonces la muestra en naranja con su texto y ofrece cerrarla', async () => {
+      await abrir(reserva({ estado: 'POR_CERRAR', cancelable: false }));
+
+      expect(elemento('estado-reserva')?.textContent).toContain('Por cerrar');
+      expect(elemento('estado-reserva')?.className).toContain('reserva--pendiente');
+      expect(elemento('nota-cobro')?.textContent).toContain('El horario terminó sin registrar el pago');
+      expect(elemento('registrar-pago')).not.toBeNull();
+      expect(elemento('marcar-inasistencia')).not.toBeNull();
+      expect(texto()).not.toContain('Ya pasó el plazo');
     });
   });
 });

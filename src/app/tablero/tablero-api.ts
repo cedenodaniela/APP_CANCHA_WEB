@@ -29,12 +29,12 @@ export class TableroApi {
     );
   }
 
-  /** CONFIRMADA → PAGADA. 409 `TRANSICION_INVALIDA` o `RESERVA_MODIFICADA` si alguien ya la cambió. */
+  /** CONFIRMADA → PAGADA, o POR_CERRAR → COMPLETADA. 409 `TRANSICION_INVALIDA` o `RESERVA_MODIFICADA` si alguien ya la cambió. */
   registrarPagoEfectivo(reservaId: number): Observable<{ reservaId: number; estado: string }> {
     return this.http.post<{ reservaId: number; estado: string }>(`${this.api}/reservas/${reservaId}/pago-efectivo`, {});
   }
 
-  /** CONFIRMADA → NO_ASISTIO (RN-08). Los mismos 409 que el pago. */
+  /** CONFIRMADA o POR_CERRAR → NO_ASISTIO (RN-08). Los mismos 409 que el pago y `PARTIDO_NO_INICIA` antes de la hora de inicio. */
   marcarInasistencia(reservaId: number): Observable<{ reservaId: number; estado: string }> {
     return this.http.post<{ reservaId: number; estado: string }>(`${this.api}/reservas/${reservaId}/inasistencia`, {});
   }
