@@ -1,0 +1,132 @@
+<header class="encabezado">
+  <h1>Mi perfil</h1>
+  <p>Tus datos de contacto y tu contraseña. Las demás cuentas se gestionan en Configuración.</p>
+</header>
+
+@if (cargando()) {
+  <div class="tarjeta cargando" role="status">
+    <mat-spinner diameter="32" aria-hidden="true" />
+    Cargando tu perfil…
+  </div>
+} @else if (errorCarga(); as mensaje) {
+  <cw-aviso [texto]="mensaje" />
+} @else if (perfil(); as p) {
+  <div class="columnas">
+    <section class="tarjeta" aria-labelledby="titulo-datos">
+      <div class="identidad">
+        <span class="iniciales" aria-hidden="true">{{ p.nombre.charAt(0) }}{{ p.apellido.charAt(0) }}</span>
+        <div>
+          <h2 id="titulo-datos" data-prueba="nombre-completo">{{ p.nombre }} {{ p.apellido }}</h2>
+          <p class="desde" data-prueba="cuenta-desde">{{ desde(p) }}</p>
+        </div>
+      </div>
+
+      <dl class="fijos">
+        <dt>Correo</dt>
+        <dd data-prueba="correo">{{ p.email }}</dd>
+      </dl>
+      <p class="ayuda">El correo no se cambia: es tu usuario para iniciar sesión y recuperar la contraseña.</p>
+
+      @if (errorDatos(); as mensaje) {
+        <cw-aviso [texto]="mensaje" />
+      } @else if (exitoDatos(); as mensaje) {
+        <cw-aviso tipo="exito" [texto]="mensaje" />
+      }
+
+      <form [formGroup]="datos" (ngSubmit)="guardarDatos()" novalidate>
+        <div class="fila">
+          <mat-form-field appearance="outline">
+            <mat-label>Nombre</mat-label>
+            <input matInput formControlName="nombre" autocomplete="given-name" maxlength="80" data-prueba="nombre" />
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Apellido</mat-label>
+            <input matInput formControlName="apellido" autocomplete="family-name" maxlength="80" data-prueba="apellido" />
+          </mat-form-field>
+        </div>
+        <mat-form-field appearance="outline">
+          <mat-label>Teléfono</mat-label>
+          <input matInput formControlName="telefono" inputmode="tel" autocomplete="tel" maxlength="20" data-prueba="telefono" />
+        </mat-form-field>
+        <div class="acciones">
+          <button mat-flat-button type="submit" [disabled]="guardando()" data-prueba="guardar-datos">
+            @if (guardando()) {
+              <mat-spinner diameter="18" aria-hidden="true" />
+            } @else {
+              <mat-icon aria-hidden="true">save</mat-icon>
+            }
+            Guardar datos
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="tarjeta" aria-labelledby="titulo-contrasena">
+      <h2 id="titulo-contrasena">Cambiar contraseña</h2>
+      <p class="ayuda">Escribe tu contraseña actual y la nueva dos veces. La nueva sigue las mismas reglas del registro.</p>
+
+      @if (errorContrasena(); as mensaje) {
+        <cw-aviso [texto]="mensaje" />
+      } @else if (exitoContrasena(); as mensaje) {
+        <cw-aviso tipo="exito" [texto]="mensaje" />
+      }
+
+      <form [formGroup]="contrasena" (ngSubmit)="cambiarContrasena()" novalidate>
+        <mat-form-field appearance="outline">
+          <mat-label>Contraseña actual</mat-label>
+          <mat-icon matPrefix aria-hidden="true">lock</mat-icon>
+          <input
+            matInput
+            formControlName="actual"
+            [type]="visible() ? 'text' : 'password'"
+            autocomplete="current-password"
+            data-prueba="contrasena-actual"
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            [attr.aria-label]="visible() ? 'Ocultar contraseñas' : 'Mostrar contraseñas'"
+            [attr.aria-pressed]="visible()"
+            [disabled]="cambiando()"
+            (click)="alternarVisible()"
+          >
+            <mat-icon aria-hidden="true">{{ visible() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Contraseña nueva</mat-label>
+          <mat-icon matPrefix aria-hidden="true">lock_reset</mat-icon>
+          <input
+            matInput
+            formControlName="nueva"
+            [type]="visible() ? 'text' : 'password'"
+            autocomplete="new-password"
+            data-prueba="contrasena-nueva"
+          />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Repite la contraseña nueva</mat-label>
+          <mat-icon matPrefix aria-hidden="true">lock_reset</mat-icon>
+          <input
+            matInput
+            formControlName="confirmacion"
+            [type]="visible() ? 'text' : 'password'"
+            autocomplete="new-password"
+            data-prueba="contrasena-confirmacion"
+          />
+        </mat-form-field>
+        <div class="acciones">
+          <button mat-flat-button type="submit" [disabled]="cambiando()" data-prueba="cambiar-contrasena">
+            @if (cambiando()) {
+              <mat-spinner diameter="18" aria-hidden="true" />
+            } @else {
+              <mat-icon aria-hidden="true">key</mat-icon>
+            }
+            Cambiar contraseña
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}

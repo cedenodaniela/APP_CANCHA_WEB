@@ -30,6 +30,15 @@ describe('Marco', () => {
     expect(texto).toContain('Canchas y tarifas');
     expect(texto).toContain('Reportes');
     expect(texto).toContain('Configuración');
+    expect(texto).toContain('Mi perfil');
+  });
+
+  it('dado un administrador que cambió su nombre en «Mi perfil», entonces la barra muestra el nuevo (RF-24)', async () => {
+    sesion.actualizarNombre('Dani');
+    await estabilizar(fixture);
+
+    expect(elemento('ir-a-perfil')?.textContent).toContain('Dani');
+    expect(elemento('ir-a-perfil')?.getAttribute('href')).toBe('/perfil');
   });
 
   it('dado un administrador, cuando cierra sesión, entonces descarta el token y vuelve al inicio de sesión', async () => {

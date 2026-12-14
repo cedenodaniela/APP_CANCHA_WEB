@@ -35,6 +35,17 @@ export class Sesion {
     }
   }
 
+  /**
+   * Tras editar «Mi perfil» (RF-24) el JWT sigue con el nombre anterior hasta el próximo inicio de
+   * sesión; esto actualiza el que muestra el marco sin tocar el token.
+   */
+  actualizarNombre(nombre: string): void {
+    const sesion = this.actual();
+    if (sesion) {
+      this.guardar({ ...sesion, usuario: { ...sesion.usuario, nombre } });
+    }
+  }
+
   cerrar(): void {
     this.actual.set(null);
     try {

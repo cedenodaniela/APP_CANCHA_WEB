@@ -11,8 +11,10 @@
       <span class="barra__punto" aria-hidden="true"></span>Sin conexión
     </span>
   }
-  <mat-icon class="barra__icono-usuario" aria-hidden="true">account_circle</mat-icon>
-  <span class="barra__usuario">{{ sesion.usuario()?.nombre }}</span>
+  <a class="barra__perfil" routerLink="/perfil" title="Mi perfil" data-prueba="ir-a-perfil">
+    <mat-icon class="barra__icono-usuario" aria-hidden="true">account_circle</mat-icon>
+    <span class="barra__usuario">{{ sesion.usuario()?.nombre }}</span>
+  </a>
   <button mat-stroked-button class="barra__salir" type="button" (click)="cerrarSesion()" data-prueba="cerrar-sesion">
     <mat-icon aria-hidden="true">logout</mat-icon>
     Cerrar sesión

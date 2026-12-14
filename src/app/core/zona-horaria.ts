@@ -16,6 +16,13 @@ const FECHA_LARGA = new Intl.DateTimeFormat('es-EC', {
   year: 'numeric',
 });
 
+const MES_ANIO = new Intl.DateTimeFormat('es-EC', { timeZone: 'UTC', month: 'long', year: 'numeric' });
+
+/** «diciembre de 2026» a partir de una fecha «AAAA-MM-DD» del backend (mismo criterio que `fechaLegible`). */
+export function mesYAnio(fecha: string): string {
+  return MES_ANIO.format(new Date(`${fecha}T12:00:00Z`));
+}
+
 /** «AAAA-MM-DD» de hoy en el complejo, sin importar la zona del navegador. */
 export function hoyEnElComplejo(ahora: Date = new Date()): string {
   return SOLO_FECHA.format(ahora);
