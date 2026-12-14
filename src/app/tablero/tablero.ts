@@ -1,8 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
 import { mensajeDe } from '../core/errores';
+import { TiempoReal } from '../core/tiempo-real';
 import { Sesion } from '../core/sesion';
 import { fechaLegible } from '../core/zona-horaria';
 import { Aviso } from '../shared/aviso';
@@ -31,6 +33,11 @@ export class Tablero implements OnInit {
   protected readonly datos = signal<DatosTablero | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly fecha = fechaLegible;
+
+  constructor() {
+    // RNF-14: un cambio de reserva o comprobante actualiza los indicadores sin recargar.
+    inject(TiempoReal).cambios.pipe(takeUntilDestroyed()).subscribe(() => this.cargar());
+  }
 
   ngOnInit(): void {
     this.cargar();

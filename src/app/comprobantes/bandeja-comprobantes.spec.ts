@@ -9,6 +9,7 @@ import {
   proveedoresDePrueba,
   pulsar,
   responderError,
+  avisarCambioDeReserva,
   textoDelDocumento,
 } from '../../testing/panel';
 import { BandejaComprobantes } from './bandeja-comprobantes';
@@ -75,6 +76,17 @@ describe('BandejaComprobantes', () => {
     expect(items).toEqual(['Cliente 2', 'Cliente 1']);
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Pidió cancelar');
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('$ 30.00');
+  });
+
+  it('dado un comprobante nuevo subido desde la app, entonces aparece sin recargar y se mantiene el elegido (RNF-14)', async () => {
+    await conPendientes([pendiente(1)]);
+
+    await avisarCambioDeReserva(fixture);
+    http.expectOne(URL_PENDIENTES).flush([pendiente(1), pendiente(3)]);
+    await estabilizar(fixture);
+
+    const items = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.item strong')].map((e) => e.textContent);
+    expect(items).toEqual(['Cliente 1', 'Cliente 3']);
   });
 
   it('dado un comprobante cargado, cuando lo aprueba, entonces lo quita y pasa al siguiente', async () => {

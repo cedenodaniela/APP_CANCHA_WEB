@@ -31,6 +31,32 @@
   flex: 1;
 }
 
+/* Estado del tiempo real (RNF-14): con texto y color, no solo color. */
+.barra__en-vivo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 12px;
+  font: var(--mat-sys-label-large);
+  color: #fff;
+}
+
+.barra__punto {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cw-verde-tierno);
+}
+
+.barra__en-vivo--sin-conexion {
+  color: rgb(255 255 255 / 70%);
+
+  .barra__punto {
+    background: transparent;
+    border: 2px solid rgb(255 255 255 / 70%);
+  }
+}
+
 .barra__icono-usuario {
   color: var(--cw-celeste);
 }

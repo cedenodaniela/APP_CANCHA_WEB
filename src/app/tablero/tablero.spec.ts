@@ -1,7 +1,7 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { environment } from '../../environments/environment';
-import { elemento, estabilizar, proveedoresDePrueba, responderError } from '../../testing/panel';
+import { avisarCambioDeReserva, elemento, estabilizar, proveedoresDePrueba, responderError } from '../../testing/panel';
 import { Tablero as DatosTablero } from './modelos';
 import { Tablero } from './tablero';
 
@@ -50,6 +50,18 @@ describe('Tablero', () => {
     expect(cobrado).toContain('$135.00');
     expect(cobrado).toContain('Transferencias $90.00');
     expect(cobrado).toContain('Efectivo $45.00');
+  });
+
+  it('dado un cambio de reserva en otro lado, entonces vuelve a pedir los indicadores sin recargar (RNF-14)', async () => {
+    http.expectOne(`${API}/tablero`).flush(DATOS);
+    await estabilizar(fixture);
+
+    await avisarCambioDeReserva(fixture);
+    http.match((r) => r.url === `${API}/agenda/semana`);
+    http.expectOne(`${API}/tablero`).flush({ ...DATOS, reservasDelDia: 7 });
+    await estabilizar(fixture);
+
+    expect(elemento('indicador-reservas')?.textContent).toContain('7');
   });
 
   it('dado un error del backend, entonces muestra su mensaje', async () => {
