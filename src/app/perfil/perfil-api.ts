@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { Rol } from '../core/modelos';
+import { RespuestaLogin, Rol } from '../core/modelos';
 
 /**
  * `GET /api/v1/usuarios/me` (RF-24). Para el administrador `cliente` llega en `null`: el saldo, las
@@ -42,10 +42,12 @@ export class PerfilApi {
   }
 
   /**
-   * 204 si cambió. 400 `CONTRASENA_ACTUAL_INCORRECTA` si la actual no es la correcta (no es un 401:
-   * la sesión sigue abierta) o `DATOS_INVALIDOS` si la nueva no cumple las reglas del registro.
+   * Cambia la contraseña y cierra las sesiones de los otros dispositivos (DERCAS 0.8): el token actual
+   * también deja de servir, así que el backend responde uno nuevo con el mismo cuerpo que el login.
+   * 400 `CONTRASENA_ACTUAL_INCORRECTA` si la actual no es la correcta (no es un 401: la sesión sigue
+   * abierta) o `DATOS_INVALIDOS` si la nueva no cumple las reglas del registro.
    */
-  cambiarContrasena(actual: string, nueva: string): Observable<void> {
-    return this.http.put<void>(`${this.base}/contrasena`, { actual, nueva });
+  cambiarContrasena(actual: string, nueva: string): Observable<RespuestaLogin> {
+    return this.http.put<RespuestaLogin>(`${this.base}/contrasena`, { actual, nueva });
   }
 }

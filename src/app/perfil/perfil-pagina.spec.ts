@@ -103,7 +103,7 @@ describe('PerfilPagina', () => {
     expect(sesion.usuario()?.nombre).toBe('Daniela');
   });
 
-  it('dada la contraseña actual y la nueva repetida, cuando la cambia, entonces la envía y limpia el formulario', async () => {
+  it('dada la contraseña actual y la nueva repetida, cuando la cambia, entonces la envía, guarda el token nuevo y limpia el formulario', async () => {
     await abrir();
 
     await escribir(fixture, 'contrasena-actual', 'Vieja1234');
@@ -113,10 +113,14 @@ describe('PerfilPagina', () => {
     const solicitud = http.expectOne(`${URL}/contrasena`);
     expect(solicitud.request.method).toBe('PUT');
     expect(solicitud.request.body).toEqual({ actual: 'Vieja1234', nueva: 'Nueva1234' });
-    solicitud.flush(null, { status: 204, statusText: 'No Content' });
+    const expiraEn = new Date(Date.now() + 3_600_000).toISOString();
+    solicitud.flush({ token: 'jwt-nuevo', expiraEn, usuario: { id: 1, nombre: 'Daniela', rol: 'ADMINISTRADOR' } });
     await estabilizar(fixture);
 
     expect(texto()).toContain('Tu contraseña cambió.');
+    expect(texto()).toContain('Se cerraron las sesiones abiertas en otros dispositivos.');
+    // Sigue dentro con el token nuevo: el anterior ya no sirve (DERCAS 0.8).
+    expect(sesion.token()).toBe('jwt-nuevo');
     expect(elemento<HTMLInputElement>('contrasena-actual')?.value).toBe('');
     expect(elemento<HTMLInputElement>('contrasena-nueva')?.value).toBe('');
   });
