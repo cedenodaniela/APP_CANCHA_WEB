@@ -57,7 +57,7 @@ describe('DialogoReserva', () => {
     return (fixture.nativeElement as HTMLElement).textContent ?? '';
   }
 
-  it('dada una reserva en efectivo confirmada, entonces muestra sus datos y avisa que el cobro se registra desde la app', async () => {
+  it('dada una reserva en efectivo confirmada, entonces muestra sus datos y ofrece registrar el pago o la inasistencia', async () => {
     await abrir(reserva());
 
     expect(texto()).toContain('Reserva de Cancha 1');
@@ -66,7 +66,9 @@ describe('DialogoReserva', () => {
     expect(texto()).toContain('0991234567');
     expect(texto()).toContain('Efectivo');
     expect(texto()).toContain('$25.00');
-    expect(texto()).toContain('desde la app');
+    expect(texto()).not.toContain('desde la app');
+    expect(elemento('registrar-pago')).not.toBeNull();
+    expect(elemento('marcar-inasistencia')).not.toBeNull();
     expect(elemento('ver-comprobante')).toBeNull();
   });
 
@@ -79,7 +81,7 @@ describe('DialogoReserva', () => {
     http.expectOne(`${API}/agenda/reservas/7/cancelar`).flush({ reservaId: 7, estado: 'CANCELADA', saldoAcreditado: '25.00' });
 
     expect(cerrar).toHaveBeenCalledWith({
-      cancelada: true,
+      cambiada: true,
       mensaje: expect.stringContaining('Se acreditaron $25.00 a su saldo a favor.'),
     });
   });
@@ -91,7 +93,7 @@ describe('DialogoReserva', () => {
     await pulsar(fixture, 'aceptar-confirmacion');
     http.expectOne(`${API}/agenda/reservas/7/cancelar`).flush({ reservaId: 7, estado: 'CANCELADA', saldoAcreditado: '0.00' });
 
-    expect(cerrar).toHaveBeenCalledWith({ cancelada: true, mensaje: expect.not.stringContaining('saldo') });
+    expect(cerrar).toHaveBeenCalledWith({ cambiada: true, mensaje: expect.not.stringContaining('saldo') });
   });
 
   it('dada la confirmación, cuando se arrepiente, entonces no cancela nada', async () => {
@@ -139,5 +141,66 @@ describe('DialogoReserva', () => {
 
     expect(elemento('cancelar-reserva')).toBeNull();
     expect(texto()).toContain('Ya pasó el plazo');
+  });
+
+  describe('pago en efectivo desde el panel (RF-10, DERCAS 0.7)', () => {
+    it('dada una reserva en efectivo confirmada, cuando confirma el pago, entonces la registra y cierra para recargar la agenda', async () => {
+      await abrir(reserva({ montoAPagar: '15.00' }));
+
+      await pulsar(fixture, 'registrar-pago');
+      expect(textoDelDocumento()).toContain('recibiste $15.00 en efectivo de Ana Pérez');
+      await pulsar(fixture, 'aceptar-confirmacion');
+      const solicitud = http.expectOne(`${API}/reservas/7/pago-efectivo`);
+      expect(solicitud.request.method).toBe('POST');
+      solicitud.flush({ reservaId: 7, estado: 'PAGADA' });
+
+      expect(cerrar).toHaveBeenCalledWith({ cambiada: true, mensaje: expect.stringContaining('Se registró el pago en efectivo de Ana Pérez') });
+    });
+
+    it('dada una reserva en efectivo confirmada, cuando confirma «No asistió», entonces la marca y avisa la consecuencia antes', async () => {
+      await abrir(reserva());
+
+      await pulsar(fixture, 'marcar-inasistencia');
+      expect(textoDelDocumento()).toContain('limitado a pagar por transferencia');
+      await pulsar(fixture, 'aceptar-confirmacion');
+      http.expectOne(`${API}/reservas/7/inasistencia`).flush({ reservaId: 7, estado: 'NO_ASISTIO' });
+
+      expect(cerrar).toHaveBeenCalledWith({ cambiada: true, mensaje: expect.stringContaining('Se registró la inasistencia de Ana Pérez') });
+    });
+
+    it('dada la confirmación de «No asistió», cuando se arrepiente, entonces no marca nada', async () => {
+      await abrir(reserva());
+
+      await pulsar(fixture, 'marcar-inasistencia');
+      await pulsar(fixture, 'cancelar-confirmacion');
+
+      http.expectNone(`${API}/reservas/7/inasistencia`);
+      expect(cerrar).not.toHaveBeenCalled();
+    });
+
+    it('dado que otro administrador ya la cobró desde la app, entonces muestra el mensaje del backend y no cierra', async () => {
+      await abrir(reserva());
+
+      await pulsar(fixture, 'registrar-pago');
+      await pulsar(fixture, 'aceptar-confirmacion');
+      responderError(
+        http.expectOne(`${API}/reservas/7/pago-efectivo`),
+        409,
+        'TRANSICION_INVALIDA',
+        'No se puede registrar el pago en efectivo de una reserva PAGADA.',
+      );
+      await estabilizar(fixture);
+
+      expect(texto()).toContain('No se puede registrar el pago en efectivo');
+      expect(cerrar).not.toHaveBeenCalled();
+      expect((elemento('registrar-pago') as HTMLButtonElement).disabled).toBe(false);
+    });
+
+    it('dada una reserva por transferencia o ya pagada, entonces no ofrece cobrar en efectivo', async () => {
+      await abrir(reserva({ metodoPago: 'EFECTIVO', estado: 'PAGADA' }));
+
+      expect(elemento('registrar-pago')).toBeNull();
+      expect(elemento('marcar-inasistencia')).toBeNull();
+    });
   });
 });
