@@ -229,7 +229,7 @@ export class AgendaSemanal implements OnInit {
       .open(DialogoReserva, { data: { reserva, cancha }, autoFocus: 'first-tabbable', maxWidth: '96vw' })
       .afterClosed()
       .subscribe((resultado: ResultadoDialogoReserva | undefined) => {
-        if (resultado?.cancelada) {
+        if (resultado?.cambiada) {
           this.error.set(null);
           this.exito.set(resultado.mensaje);
           this.cambio.emit();

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -17,15 +17,17 @@ export interface DatosDialogoReserva {
   cancha: string;
 }
 
+/** La reserva cambió (cancelada, pagada o sin asistencia) y la agenda debe recargarse. */
 export interface ResultadoDialogoReserva {
-  cancelada: boolean;
+  cambiada: boolean;
   mensaje: string;
 }
 
 /**
  * Detalle de una reserva de la agenda semanal (RF-19) con las acciones del panel web: abrir el
- * comprobante (RF-20) y cancelar cuando RF-12 lo permite. Si se puede cancelar lo dice el backend
- * (`cancelable`); cobrar en efectivo y marcar inasistencia se hacen desde la app.
+ * comprobante (RF-20), cancelar cuando RF-12 lo permite y, en una reserva en efectivo confirmada,
+ * registrar el pago o marcar «No asistió» (RF-10, DERCAS 0.7). Si se puede cancelar lo dice el backend
+ * (`cancelable`); si la transición ya no vale, el backend responde 409 y se muestra su mensaje.
  */
 @Component({
   selector: 'cw-dialogo-reserva',
@@ -75,10 +77,10 @@ export interface ResultadoDialogoReserva {
           Ya pasó el plazo para cancelar esta reserva.
         </p>
       }
-      @if (r.metodoPago === 'EFECTIVO' && r.estado === 'CONFIRMADA') {
+      @if (porCobrar) {
         <p class="nota">
-          <mat-icon aria-hidden="true">smartphone</mat-icon>
-          El pago en efectivo y la inasistencia se registran desde la app.
+          <mat-icon aria-hidden="true">payments</mat-icon>
+          Cuando el cliente pague \${{ r.montoAPagar }} en el complejo, registra el pago. Si no llegó, marca «No asistió».
         </p>
       }
     </mat-dialog-content>
@@ -94,14 +96,37 @@ export interface ResultadoDialogoReserva {
       }
       <span class="espacio"></span>
       @if (r.cancelable) {
-        <button mat-button type="button" class="peligro" [disabled]="cancelando()" (click)="cancelar()" data-prueba="cancelar-reserva">
-          @if (cancelando()) {
+        <button mat-button type="button" class="peligro" [disabled]="ocupado()" (click)="cancelar()" data-prueba="cancelar-reserva">
+          @if (enCurso() === 'cancelar') {
             <mat-spinner diameter="18" aria-hidden="true" />
           }
           Cancelar reserva
         </button>
       }
-      <button mat-flat-button type="button" mat-dialog-close [disabled]="cancelando()">Cerrar</button>
+      @if (porCobrar) {
+        <button mat-stroked-button type="button" class="peligro" [disabled]="ocupado()" (click)="marcarInasistencia()" data-prueba="marcar-inasistencia">
+          @if (enCurso() === 'inasistencia') {
+            <mat-spinner diameter="18" aria-hidden="true" />
+          } @else {
+            <mat-icon aria-hidden="true">person_off</mat-icon>
+          }
+          No asistió
+        </button>
+        <button mat-flat-button type="button" [disabled]="ocupado()" (click)="registrarPago()" data-prueba="registrar-pago">
+          @if (enCurso() === 'pago') {
+            <mat-spinner diameter="18" aria-hidden="true" />
+          } @else {
+            <mat-icon aria-hidden="true">payments</mat-icon>
+          }
+          Registrar pago
+        </button>
+      }
+      @if (porCobrar) {
+        <!-- La acción principal es «Registrar pago»: «Cerrar» queda como secundaria. -->
+        <button mat-button type="button" mat-dialog-close [disabled]="ocupado()">Cerrar</button>
+      } @else {
+        <button mat-flat-button type="button" mat-dialog-close [disabled]="ocupado()">Cerrar</button>
+      }
     </mat-dialog-actions>
   `,
   styleUrl: './dialogo-reserva.scss',
@@ -116,8 +141,12 @@ export class DialogoReserva {
   protected readonly estado = ESTADO_RESERVA[this.r.estado];
   protected readonly metodo = METODO_PAGO[this.r.metodoPago];
   protected readonly fecha = fechaLegible(this.r.fecha);
+  /** Reserva en efectivo que espera el cobro en el complejo: el estado lo decide el backend. */
+  protected readonly porCobrar = this.r.metodoPago === 'EFECTIVO' && this.r.estado === 'CONFIRMADA';
   protected readonly verComprobante = signal(false);
-  protected readonly cancelando = signal(false);
+  /** La acción que se está enviando; mientras tanto, los botones se deshabilitan. */
+  protected readonly enCurso = signal<'cancelar' | 'pago' | 'inasistencia' | null>(null);
+  protected readonly ocupado = computed(() => this.enCurso() !== null);
   protected readonly error = signal<string | null>(null);
 
   protected alternarComprobante(): void {
@@ -135,21 +164,76 @@ export class DialogoReserva {
       if (!si) {
         return;
       }
-      this.cancelando.set(true);
+      this.enCurso.set('cancelar');
       this.error.set(null);
       this.api.cancelar(this.r.id).subscribe({
         next: (respuesta) => {
           const saldo = Number(respuesta.saldoAcreditado) > 0 ? ` Se acreditaron $${respuesta.saldoAcreditado} a su saldo a favor.` : '';
           this.ref.close({
-            cancelada: true,
+            cambiada: true,
             mensaje: `Se canceló la reserva de ${this.r.cliente || 'el cliente'} del ${this.fecha} de ${this.r.inicio} a ${this.r.fin}.${saldo}`,
           });
         },
-        error: (error: unknown) => {
-          this.cancelando.set(false);
-          this.error.set(mensajeDe(error));
-        },
+        error: (error: unknown) => this.fallo(error),
       });
     });
+  }
+
+  /** RF-10 · El cliente pagó en el complejo: CONFIRMADA → PAGADA. Suma al cobrado del día. */
+  protected registrarPago(): void {
+    confirmar(this.dialogo, {
+      titulo: '¿Registrar el pago?',
+      mensaje: `Confirma que recibiste $${this.r.montoAPagar} en efectivo de ${this.cliente}. La reserva quedará pagada.`,
+      confirmar: 'Registrar pago',
+      volver: 'Volver',
+    }).subscribe((si) => {
+      if (!si) {
+        return;
+      }
+      this.enCurso.set('pago');
+      this.error.set(null);
+      this.api.registrarPagoEfectivo(this.r.id).subscribe({
+        next: () =>
+          this.ref.close({
+            cambiada: true,
+            mensaje: `Se registró el pago en efectivo de ${this.cliente} del ${this.fecha} de ${this.r.inicio} a ${this.r.fin}.`,
+          }),
+        error: (error: unknown) => this.fallo(error),
+      });
+    });
+  }
+
+  /** RF-10, RN-08 · El cliente no llegó: CONFIRMADA → NO_ASISTIO. Es destructiva: pide confirmación. */
+  protected marcarInasistencia(): void {
+    confirmar(this.dialogo, {
+      titulo: '¿Marcar inasistencia?',
+      mensaje: `${this.cliente} quedará con una inasistencia. Según la política del complejo, puede quedar limitado a pagar por transferencia.`,
+      confirmar: 'Marcar «No asistió»',
+      volver: 'Volver',
+      destructiva: true,
+    }).subscribe((si) => {
+      if (!si) {
+        return;
+      }
+      this.enCurso.set('inasistencia');
+      this.error.set(null);
+      this.api.marcarInasistencia(this.r.id).subscribe({
+        next: () =>
+          this.ref.close({
+            cambiada: true,
+            mensaje: `Se registró la inasistencia de ${this.cliente} del ${this.fecha} de ${this.r.inicio} a ${this.r.fin}.`,
+          }),
+        error: (error: unknown) => this.fallo(error),
+      });
+    });
+  }
+
+  private get cliente(): string {
+    return this.r.cliente || 'el cliente';
+  }
+
+  private fallo(error: unknown): void {
+    this.enCurso.set(null);
+    this.error.set(mensajeDe(error));
   }
 }

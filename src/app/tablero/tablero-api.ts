@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AgendaSemanal, Tablero } from './modelos';
 
-/** Tablero, agenda semanal y cancelación desde el panel (RF-19). */
+/** Tablero, agenda semanal, cancelación y cobro en efectivo desde el panel (RF-19, RF-10). */
 @Injectable({ providedIn: 'root' })
 export class TableroApi {
   private readonly http = inject(HttpClient);
@@ -27,5 +27,15 @@ export class TableroApi {
       `${this.api}/agenda/reservas/${reservaId}/cancelar`,
       {},
     );
+  }
+
+  /** CONFIRMADA → PAGADA. 409 `TRANSICION_INVALIDA` o `RESERVA_MODIFICADA` si alguien ya la cambió. */
+  registrarPagoEfectivo(reservaId: number): Observable<{ reservaId: number; estado: string }> {
+    return this.http.post<{ reservaId: number; estado: string }>(`${this.api}/reservas/${reservaId}/pago-efectivo`, {});
+  }
+
+  /** CONFIRMADA → NO_ASISTIO (RN-08). Los mismos 409 que el pago. */
+  marcarInasistencia(reservaId: number): Observable<{ reservaId: number; estado: string }> {
+    return this.http.post<{ reservaId: number; estado: string }>(`${this.api}/reservas/${reservaId}/inasistencia`, {});
   }
 }
