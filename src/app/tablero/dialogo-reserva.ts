@@ -78,9 +78,15 @@ export interface ResultadoDialogoReserva {
         </p>
       }
       @if (porCobrar) {
-        <p class="nota">
+        <p class="nota" data-prueba="nota-cobro">
           <mat-icon aria-hidden="true">payments</mat-icon>
-          Cuando el cliente pague \${{ r.montoAPagar }} en el complejo, registra el pago. Si no llegó, marca «No asistió».
+          @if (r.estado === 'POR_CERRAR') {
+            El horario terminó sin registrar el pago. Si el cliente pagó \${{ r.montoAPagar }}, registra el pago; si no llegó, marca «No asistió».
+          } @else if (r.inasistenciaMarcable) {
+            Cuando el cliente pague \${{ r.montoAPagar }} en el complejo, registra el pago. Si no llegó, marca «No asistió».
+          } @else {
+            Cuando el cliente pague \${{ r.montoAPagar }} en el complejo, registra el pago. «No asistió» se puede marcar desde las {{ r.inicio }}, la hora de inicio.
+          }
         </p>
       }
     </mat-dialog-content>
@@ -104,14 +110,16 @@ export interface ResultadoDialogoReserva {
         </button>
       }
       @if (porCobrar) {
-        <button mat-stroked-button type="button" class="peligro" [disabled]="ocupado()" (click)="marcarInasistencia()" data-prueba="marcar-inasistencia">
-          @if (enCurso() === 'inasistencia') {
-            <mat-spinner diameter="18" aria-hidden="true" />
-          } @else {
-            <mat-icon aria-hidden="true">person_off</mat-icon>
-          }
-          No asistió
-        </button>
+        @if (r.inasistenciaMarcable) {
+          <button mat-stroked-button type="button" class="peligro" [disabled]="ocupado()" (click)="marcarInasistencia()" data-prueba="marcar-inasistencia">
+            @if (enCurso() === 'inasistencia') {
+              <mat-spinner diameter="18" aria-hidden="true" />
+            } @else {
+              <mat-icon aria-hidden="true">person_off</mat-icon>
+            }
+            No asistió
+          </button>
+        }
         <button mat-flat-button type="button" [disabled]="ocupado()" (click)="registrarPago()" data-prueba="registrar-pago">
           @if (enCurso() === 'pago') {
             <mat-spinner diameter="18" aria-hidden="true" />
@@ -141,8 +149,8 @@ export class DialogoReserva {
   protected readonly estado = ESTADO_RESERVA[this.r.estado];
   protected readonly metodo = METODO_PAGO[this.r.metodoPago];
   protected readonly fecha = fechaLegible(this.r.fecha);
-  /** Reserva en efectivo que espera el cobro en el complejo: el estado lo decide el backend. */
-  protected readonly porCobrar = this.r.metodoPago === 'EFECTIVO' && this.r.estado === 'CONFIRMADA';
+  /** Reserva en efectivo que espera el cobro (confirmada o por cerrar): lo decide el backend. */
+  protected readonly porCobrar = this.r.cobrable;
   protected readonly verComprobante = signal(false);
   /** La acción que se está enviando; mientras tanto, los botones se deshabilitan. */
   protected readonly enCurso = signal<'cancelar' | 'pago' | 'inasistencia' | null>(null);
@@ -203,7 +211,10 @@ export class DialogoReserva {
     });
   }
 
-  /** RF-10, RN-08 · El cliente no llegó: CONFIRMADA → NO_ASISTIO. Es destructiva: pide confirmación. */
+  /**
+   * RF-10, RN-08 · El cliente no llegó: CONFIRMADA o POR_CERRAR → NO_ASISTIO, desde la hora de inicio.
+   * Es destructiva: pide confirmación.
+   */
   protected marcarInasistencia(): void {
     confirmar(this.dialogo, {
       titulo: '¿Marcar inasistencia?',

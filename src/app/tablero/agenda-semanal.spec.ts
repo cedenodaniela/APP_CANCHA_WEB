@@ -32,6 +32,8 @@ function reserva(id: number, cambios: Partial<ReservaSemana> = {}): ReservaSeman
     telefono: '0991234567',
     cancelable: true,
     tieneComprobante: true,
+    cobrable: false,
+    inasistenciaMarcable: false,
     ...cambios,
   };
 }
