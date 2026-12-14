@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -8,6 +9,7 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { forkJoin } from 'rxjs';
 import { mensajeDe } from '../core/errores';
+import { TiempoReal } from '../core/tiempo-real';
 import { fechaLegible } from '../core/zona-horaria';
 import { Aviso } from '../shared/aviso';
 import { PaginadorEnEspanol } from '../shared/paginador-es';
@@ -57,6 +59,11 @@ export class SeccionBloqueos implements OnInit {
   protected readonly exito = signal<string | null>(null);
   protected readonly ocupado = signal<number | null>(null);
   protected readonly fecha = fechaLegible;
+
+  constructor() {
+    // RNF-14: un bloqueo creado o quitado por otro administrador aparece sin recargar.
+    inject(TiempoReal).cambios.pipe(takeUntilDestroyed()).subscribe(() => this.cargar(true));
+  }
 
   ngOnInit(): void {
     this.cargar();
@@ -114,8 +121,11 @@ export class SeccionBloqueos implements OnInit {
     });
   }
 
-  private cargar(): void {
-    this.cargando.set(true);
+  /** @param enSilencio sin reemplazar la tabla por el indicador: la recarga la pidió el tiempo real */
+  private cargar(enSilencio = false): void {
+    if (!enSilencio) {
+      this.cargando.set(true);
+    }
     forkJoin({ bloqueos: this.api.bloqueos(), canchas: this.api.canchas() }).subscribe({
       next: ({ bloqueos, canchas }) => {
         this.bloqueos.set(bloqueos);

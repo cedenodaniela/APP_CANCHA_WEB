@@ -7,6 +7,9 @@ import { Sesion } from './sesion';
 /** Destino del backend con los cambios de reservas y comprobantes; solo para administradores. */
 export const DESTINO_RESERVAS = '/topic/administracion/reservas';
 
+/** Destino con los cambios de horario de un día: reservas y también bloqueos (RF-05, RF-21). */
+export const DESTINO_DISPONIBILIDAD = '/topic/disponibilidad';
+
 /** Varios cambios seguidos (por ejemplo, el proceso de cada minuto) producen una sola recarga. */
 export const ESPERA_AGRUPAR_MS = 300;
 
@@ -27,8 +30,8 @@ export const FABRICA_STOMP = new InjectionToken<(config: StompConfig) => Cliente
  * Canal de tiempo real del panel (RNF-14).
  *
  * Mientras el panel está abierto, se conecta por WebSocket (STOMP) al backend con el mismo JWT de la
- * API y escucha los cambios de reservas y comprobantes. Las pantallas se suscriben a `cambios` y
- * vuelven a pedir sus datos a la API: el mensaje solo avisa que algo cambió, no trae los datos.
+ * API y escucha los cambios de reservas, comprobantes y bloqueos. Las pantallas se suscriben a
+ * `cambios` y vuelven a pedir sus datos a la API: el mensaje solo avisa que algo cambió, no trae los datos.
  *
  * Si la conexión se cae, reintenta cada 3 segundos; al volver a conectar, avisa un cambio, porque
  * mientras estuvo desconectado pudo perderse alguno.
@@ -69,6 +72,7 @@ export class TiempoReal {
       onConnect: () => {
         this.conectado.set(true);
         cliente.subscribe(DESTINO_RESERVAS, () => this.avisos.next());
+        cliente.subscribe(DESTINO_DISPONIBILIDAD, () => this.avisos.next());
         if (this.yaConecto) {
           this.avisos.next();
         }

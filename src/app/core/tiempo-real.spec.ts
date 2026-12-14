@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ClienteStompFalso, proveedoresDePrueba } from '../../testing/panel';
 import { Sesion } from './sesion';
-import { DESTINO_RESERVAS, ESPERA_AGRUPAR_MS, TiempoReal } from './tiempo-real';
+import { DESTINO_DISPONIBILIDAD, DESTINO_RESERVAS, ESPERA_AGRUPAR_MS, TiempoReal } from './tiempo-real';
 
 /** RNF-14 · Canal de tiempo real del panel. */
 describe('TiempoReal', () => {
@@ -41,7 +41,7 @@ describe('TiempoReal', () => {
 
     expect(cliente().config.brokerURL).toBe('ws://localhost:8080/ws');
     expect(cliente().connectHeaders).toEqual({ Authorization: 'Bearer jwt-admin' });
-    expect([...cliente().suscripciones.keys()]).toEqual([DESTINO_RESERVAS]);
+    expect([...cliente().suscripciones.keys()]).toEqual([DESTINO_RESERVAS, DESTINO_DISPONIBILIDAD]);
     expect(tiempoReal.conectado()).toBe(true);
   });
 
@@ -52,6 +52,16 @@ describe('TiempoReal', () => {
     cliente().recibir(DESTINO_RESERVAS);
     cliente().recibir(DESTINO_RESERVAS);
     cliente().recibir(DESTINO_RESERVAS);
+    vi.advanceTimersByTime(ESPERA_AGRUPAR_MS);
+
+    expect(avisos).toBe(1);
+  });
+
+  it('dado un bloqueo creado o quitado en otro lado, entonces también avisa a las pantallas', async () => {
+    tiempoReal.iniciar();
+    await cliente().conectar();
+
+    cliente().recibir(DESTINO_DISPONIBILIDAD);
     vi.advanceTimersByTime(ESPERA_AGRUPAR_MS);
 
     expect(avisos).toBe(1);
