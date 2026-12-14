@@ -16,7 +16,8 @@ import { Perfil, PerfilApi } from './perfil-api';
 /**
  * «Mi perfil» del administrador en el panel (RF-24, pantalla 19, DERCAS 0.7): sus datos, la edición
  * de nombre, apellido y teléfono, y el cambio de contraseña con la actual. Es la misma pantalla de
- * la app, sin la sección del cliente. Las validaciones de los datos y de la contraseña las hace el
+ * la app, sin la sección del cliente. Cambiar la contraseña cierra las otras sesiones y deja esta abierta
+ * con el token nuevo que responde el backend (DERCAS 0.8). Las validaciones de los datos y de la contraseña las hace el
  * backend; aquí solo se comprueba que la nueva contraseña se escribió igual dos veces.
  */
 @Component({
@@ -118,12 +119,14 @@ export class PerfilPagina implements OnInit {
     this.errorContrasena.set(null);
     this.contrasena.disable({ emitEvent: false });
     this.api.cambiarContrasena(actual, nueva).subscribe({
-      next: () => {
+      next: (sesionNueva) => {
+        // El token anterior ya no sirve: se sigue con el nuevo, sin volver a iniciar sesión.
+        this.sesion.guardar(sesionNueva);
         this.cambiando.set(false);
         this.contrasena.enable({ emitEvent: false });
         this.contrasena.reset({ actual: '', nueva: '', confirmacion: '' }, { emitEvent: false });
         this.visible.set(false);
-        this.exitoContrasena.set('Tu contraseña cambió. Úsala la próxima vez que inicies sesión.');
+        this.exitoContrasena.set('Tu contraseña cambió. Se cerraron las sesiones abiertas en otros dispositivos.');
       },
       error: (error: unknown) => {
         this.cambiando.set(false);
