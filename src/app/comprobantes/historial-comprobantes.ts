@@ -1,10 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorIntl, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
 import { mensajeDe } from '../core/errores';
+import { TiempoReal } from '../core/tiempo-real';
 import { fechaHoraLegible, fechaLegible } from '../core/zona-horaria';
 import { Aviso } from '../shared/aviso';
 import { PaginadorEnEspanol } from '../shared/paginador-es';
@@ -37,6 +39,11 @@ export class HistorialComprobantes implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly fecha = fechaLegible;
   protected readonly fechaHora = fechaHoraLegible;
+
+  constructor() {
+    // RNF-14: una revisión hecha en otro lado aparece sin recargar.
+    inject(TiempoReal).cambios.pipe(takeUntilDestroyed()).subscribe(() => this.cargar());
+  }
 
   ngOnInit(): void {
     this.cargar();

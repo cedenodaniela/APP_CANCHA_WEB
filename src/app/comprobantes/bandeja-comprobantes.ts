@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, output, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { codigoDe, mensajeDe } from '../core/errores';
+import { TiempoReal } from '../core/tiempo-real';
 import { fechaHoraLegible, fechaLegible } from '../core/zona-horaria';
 import { Aviso } from '../shared/aviso';
 import { ComprobantesApi } from './comprobantes-api';
@@ -45,6 +47,11 @@ export class BandejaComprobantes implements OnInit {
   protected readonly exito = signal<string | null>(null);
   protected readonly fecha = fechaLegible;
   protected readonly fechaHora = fechaHoraLegible;
+
+  constructor() {
+    // RNF-14: llegan comprobantes nuevos y salen los que revisó otro administrador, sin recargar.
+    inject(TiempoReal).cambios.pipe(takeUntilDestroyed()).subscribe(() => this.cargar());
+  }
 
   ngOnInit(): void {
     this.cargar();

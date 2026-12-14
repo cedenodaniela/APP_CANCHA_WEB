@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, output, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -7,6 +8,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { mensajeDe } from '../core/errores';
+import { TiempoReal } from '../core/tiempo-real';
 import { diaDeSemana, hoyEnElComplejo, rangoLegible, sumarDias } from '../core/zona-horaria';
 import { Aviso } from '../shared/aviso';
 import { DialogoReserva, ResultadoDialogoReserva } from './dialogo-reserva';
@@ -189,6 +191,11 @@ export class AgendaSemanal implements OnInit {
   protected readonly diaDeSemana = diaDeSemana;
   protected readonly filasEncabezado = FILAS_ENCABEZADO;
 
+  constructor() {
+    // RNF-14: la semana se actualiza sola, sin atenuar la grilla mientras llega.
+    inject(TiempoReal).cambios.pipe(takeUntilDestroyed()).subscribe(() => this.cargar(true));
+  }
+
   ngOnInit(): void {
     this.cargar();
   }
@@ -231,8 +238,11 @@ export class AgendaSemanal implements OnInit {
       });
   }
 
-  private cargar(): void {
-    this.cargando.set(true);
+  /** @param enSilencio sin indicador de carga: la recarga la pidió el tiempo real, no el usuario */
+  private cargar(enSilencio = false): void {
+    if (!enSilencio) {
+      this.cargando.set(true);
+    }
     this.api.semana(this.fecha()).subscribe({
       next: (semana) => {
         this.semana.set(semana);

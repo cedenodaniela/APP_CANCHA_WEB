@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RUTA_INICIO_SESION } from '../core/interceptor-jwt';
 import { Sesion } from '../core/sesion';
-import { estabilizar, proveedoresDePrueba, pulsar } from '../../testing/panel';
+import { ClienteStompFalso, elemento, estabilizar, proveedoresDePrueba, pulsar } from '../../testing/panel';
 import { Marco } from './marco';
 
 /** Marco de las pantallas con sesión del panel (RF-18). */
@@ -39,5 +39,19 @@ describe('Marco', () => {
 
     expect(sesion.token()).toBeNull();
     expect(navegar).toHaveBeenCalledWith(RUTA_INICIO_SESION);
+    expect(ClienteStompFalso.ultimo?.activo).toBe(false);
+  });
+
+  it('dado el panel abierto, entonces se conecta al tiempo real y muestra «En vivo» mientras dure la conexión', async () => {
+    expect(ClienteStompFalso.ultimo?.activo).toBe(true);
+    expect(elemento('sin-conexion')?.textContent).toContain('Sin conexión');
+
+    await ClienteStompFalso.ultimo?.conectar();
+    await estabilizar(fixture);
+    expect(elemento('en-vivo')?.textContent).toContain('En vivo');
+
+    ClienteStompFalso.ultimo?.caer();
+    await estabilizar(fixture);
+    expect(elemento('sin-conexion')).not.toBeNull();
   });
 });

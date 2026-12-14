@@ -4,4 +4,6 @@
  */
 export const environment = {
   apiUrl: '/api/v1',
+  /** Canal de tiempo real (RNF-14). Vacío: el mismo dominio del panel, con `wss` si es HTTPS. */
+  tiempoRealUrl: '',
 };

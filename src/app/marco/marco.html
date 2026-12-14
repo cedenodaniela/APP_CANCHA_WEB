@@ -2,6 +2,15 @@
   <img class="barra__logo" src="logo_canchapp.jpg" alt="" width="780" height="520" />
   <span class="barra__titulo">Panel de administración</span>
   <span class="barra__espacio"></span>
+  @if (tiempoReal.conectado()) {
+    <span class="barra__en-vivo" data-prueba="en-vivo" title="Los cambios de reservas y comprobantes se ven sin recargar">
+      <span class="barra__punto" aria-hidden="true"></span>En vivo
+    </span>
+  } @else {
+    <span class="barra__en-vivo barra__en-vivo--sin-conexion" data-prueba="sin-conexion" title="Reconectando: mientras tanto, recarga la página para ver cambios">
+      <span class="barra__punto" aria-hidden="true"></span>Sin conexión
+    </span>
+  }
   <mat-icon class="barra__icono-usuario" aria-hidden="true">account_circle</mat-icon>
   <span class="barra__usuario">{{ sesion.usuario()?.nombre }}</span>
   <button mat-stroked-button class="barra__salir" type="button" (click)="cerrarSesion()" data-prueba="cerrar-sesion">

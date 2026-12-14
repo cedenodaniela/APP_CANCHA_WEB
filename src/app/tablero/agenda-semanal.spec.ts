@@ -3,7 +3,15 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { environment } from '../../environments/environment';
 import { hoyEnElComplejo } from '../core/zona-horaria';
-import { elemento, estabilizar, proveedoresDePrueba, pulsar, responderError, textoDelDocumento } from '../../testing/panel';
+import {
+  avisarCambioDeReserva,
+  elemento,
+  estabilizar,
+  proveedoresDePrueba,
+  pulsar,
+  responderError,
+  textoDelDocumento,
+} from '../../testing/panel';
 import { AgendaSemanal } from './agenda-semanal';
 import { AgendaSemanal as Semana, ReservaSemana } from './modelos';
 
@@ -135,6 +143,19 @@ describe('AgendaSemanal', () => {
     expect(elemento('reserva-10')).toBeNull();
     expect(elemento('reserva-11')).not.toBeNull();
     expect(texto()).not.toContain('Ana Pérez');
+  });
+
+  it('dado un cambio de reserva en otro lado, entonces vuelve a pedir la misma semana sin atenuar la grilla (RNF-14)', async () => {
+    await conSemana();
+
+    await avisarCambioDeReserva(fixture);
+
+    expect((fixture.nativeElement as HTMLElement).querySelector('.tarjeta--cargando')).toBeNull();
+    const pedido = pedidoDeSemana();
+    expect(pedido.request.params.get('fecha')).toBeTruthy();
+    pedido.flush(semana({ reservas: [] }));
+    await estabilizar(fixture);
+    expect(texto()).not.toContain('Luis Mora');
   });
 
   it('dado un error al cargar, entonces muestra el mensaje del backend', async () => {
