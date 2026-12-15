@@ -114,3 +114,10 @@
   padding: 28px 32px;
   box-sizing: border-box;
 }
+
+/* Campana de avisos (RF-16): blanca sobre la barra, con la cantidad sin leer. */
+.barra__campana {
+  --mat-icon-button-icon-color: #fff;
+  color: #fff;
+}
+

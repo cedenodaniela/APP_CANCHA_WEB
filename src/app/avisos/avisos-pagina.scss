@@ -1,0 +1,80 @@
+.encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  h1 {
+    margin: 0;
+    font: var(--mat-sys-headline-small);
+  }
+}
+
+.notificaciones {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 16px;
+
+  p {
+    flex: 1;
+    margin: 0;
+  }
+
+  button {
+    min-height: 44px;
+  }
+}
+
+.notificaciones__ok {
+  color: var(--cw-verde);
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aviso-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 12px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--cw-borde);
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--cw-celeste);
+  }
+}
+
+/* Un aviso sin leer se marca con fondo y con la etiqueta «Nuevo»: no solo con color. */
+.aviso-item--nuevo {
+  background: var(--cw-fondo);
+}
+
+.aviso-item__texto {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.aviso-item__nuevo {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--cw-verde);
+  color: #fff;
+  font: var(--mat-sys-label-medium);
+}

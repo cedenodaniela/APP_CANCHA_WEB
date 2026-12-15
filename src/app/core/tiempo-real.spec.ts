@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ClienteStompFalso, proveedoresDePrueba } from '../../testing/panel';
 import { Sesion } from './sesion';
-import { DESTINO_DISPONIBILIDAD, DESTINO_RESERVAS, ESPERA_AGRUPAR_MS, TiempoReal } from './tiempo-real';
+import { DESTINO_AVISOS, DESTINO_DISPONIBILIDAD, DESTINO_RESERVAS, ESPERA_AGRUPAR_MS, TiempoReal } from './tiempo-real';
 
 /** RNF-14 · Canal de tiempo real del panel. */
 describe('TiempoReal', () => {
@@ -41,8 +41,22 @@ describe('TiempoReal', () => {
 
     expect(cliente().config.brokerURL).toBe('ws://localhost:8080/ws');
     expect(cliente().connectHeaders).toEqual({ Authorization: 'Bearer jwt-admin' });
-    expect([...cliente().suscripciones.keys()]).toEqual([DESTINO_RESERVAS, DESTINO_DISPONIBILIDAD]);
+    expect([...cliente().suscripciones.keys()]).toEqual([DESTINO_RESERVAS, DESTINO_DISPONIBILIDAD, DESTINO_AVISOS]);
     expect(tiempoReal.conectado()).toBe(true);
+  });
+
+  it('dado un aviso nuevo del administrador, entonces lo entrega con su contenido, sin recargar pantallas (RF-16)', async () => {
+    const recibidos: string[] = [];
+    tiempoReal.avisosNuevos.subscribe((aviso) => recibidos.push(aviso.titulo));
+    tiempoReal.iniciar();
+    await cliente().conectar();
+
+    cliente().recibir(DESTINO_AVISOS, { id: 3, tipo: 'RESERVA_POR_CERRAR', titulo: 'Reserva por cerrar', mensaje: 'x', reservaId: 9, creadoEn: '2026-12-14T23:00:00Z', leido: false });
+    cliente().suscripciones.get(DESTINO_AVISOS)?.({ body: 'no es JSON' });
+    vi.advanceTimersByTime(ESPERA_AGRUPAR_MS);
+
+    expect(recibidos).toEqual(['Reserva por cerrar']);
+    expect(avisos).toBe(0);
   });
 
   it('dado un aviso del backend, entonces avisa a las pantallas una vez, aunque lleguen varios seguidos', async () => {

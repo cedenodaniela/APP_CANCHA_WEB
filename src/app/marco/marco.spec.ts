@@ -2,7 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RUTA_INICIO_SESION } from '../core/interceptor-jwt';
 import { Sesion } from '../core/sesion';
-import { ClienteStompFalso, elemento, estabilizar, proveedoresDePrueba, pulsar } from '../../testing/panel';
+import { DESTINO_AVISOS } from '../core/tiempo-real';
+import { HttpTestingController } from '@angular/common/http/testing';
+import { ClienteStompFalso, elemento, estabilizar, proveedoresDePrueba, pulsar, textoDelDocumento } from '../../testing/panel';
 import { Marco } from './marco';
 
 /** Marco de las pantallas con sesión del panel (RF-18). */
@@ -63,4 +65,40 @@ describe('Marco', () => {
     await estabilizar(fixture);
     expect(elemento('sin-conexion')).not.toBeNull();
   });
+
+  it('dado que hay avisos sin leer, entonces la campana muestra cuántos y lleva a la bandeja (RF-16)', async () => {
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('http://localhost:8080/api/v1/avisos/no-leidos').flush({ noLeidos: 3 });
+    await estabilizar(fixture);
+
+    const campana = elemento('ir-a-avisos');
+    expect(campana?.getAttribute('aria-label')).toBe('Avisos, 3 sin leer');
+    expect(campana?.textContent).toContain('3');
+    expect(campana?.getAttribute('href')).toBe('/avisos');
+  });
+
+  it('dado un aviso nuevo en vivo, entonces aparece flotando y «Ver» lo marca leído y abre donde se atiende (RF-16)', async () => {
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('http://localhost:8080/api/v1/avisos/no-leidos').flush({ noLeidos: 0 });
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    await ClienteStompFalso.ultimo?.conectar();
+
+    ClienteStompFalso.ultimo?.recibir(DESTINO_AVISOS, {
+      id: 8, tipo: 'COMPROBANTE_POR_VERIFICAR', titulo: 'Comprobante por verificar',
+      mensaje: 'Ana subió su comprobante.', reservaId: 4, creadoEn: '2026-12-14T23:00:00Z', leido: false,
+    });
+    await estabilizar(fixture);
+
+    expect(textoDelDocumento()).toContain('Comprobante por verificar: Ana subió su comprobante.');
+    expect(elemento('ir-a-avisos')?.getAttribute('aria-label')).toBe('Avisos, 1 sin leer');
+
+    const ver = [...document.querySelectorAll<HTMLButtonElement>('.aviso-flotante button')].find((b) =>
+      b.textContent?.includes('Ver'));
+    ver?.click();
+    await estabilizar(fixture);
+
+    http.expectOne('http://localhost:8080/api/v1/avisos/8/leido').flush(null);
+    expect(navegar).toHaveBeenCalledWith('/comprobantes');
+  });
 });
+

@@ -30,6 +30,14 @@ npm start          # http://localhost:4200
 
 Solo entran cuentas con rol `ADMINISTRADOR`. La primera la crea el backend al arrancar, con las variables `CANCHAPP_ADMIN_*` de su `.env`.
 
+## Avisos y notificaciones del navegador (RF-16)
+
+- La campana de la barra superior lleva a la bandeja de avisos (`/avisos`) y muestra cuántos faltan por leer.
+- Con el panel abierto, cada aviso nuevo llega por WebSocket (`/user/queue/avisos`) y aparece flotando con un botón «Ver».
+- Con el panel en segundo plano o cerrado, llega como notificación del navegador con FCM web push, si el administrador la activó en la bandeja. Necesita HTTPS (o `localhost`).
+- La configuración web de Firebase no está en el código: el backend la entrega en `GET /api/v1/avisos/push-web` a partir de sus variables `CANCHAPP_FIREBASE_WEB_*`. Sin ellas, la bandeja dice que las notificaciones no están disponibles.
+- `public/firebase-messaging-sw.js` es el service worker de FCM. Usa el SDK de Firebase desde gstatic, con la misma versión que `firebase` en `package.json`: si se actualiza el paquete, se actualiza también esa versión.
+
 ## Pruebas y calidad
 
 ```bash

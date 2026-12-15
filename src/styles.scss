@@ -89,3 +89,12 @@ body {
   margin: 0;
   height: 100%;
 }
+
+/* Aviso flotante del panel (RF-16): negro azulado como la barra superior, con el botón «Ver» en
+   verde tierno para que contraste. */
+.aviso-flotante {
+  --mat-snack-bar-container-color: var(--cw-negro-azulado);
+  --mat-snack-bar-supporting-text-color: #fff;
+  --mat-snack-bar-button-color: var(--cw-verde-tierno);
+}
+

@@ -28,7 +28,7 @@ export class ClienteStompFalso implements ClienteStomp {
   static ultimo: ClienteStompFalso | null = null;
 
   activo = false;
-  readonly suscripciones = new Map<string, () => void>();
+  readonly suscripciones = new Map<string, (mensaje: { body: string }) => void>();
   connectHeaders: Record<string, string> = {};
 
   constructor(readonly config: StompConfig) {
@@ -44,7 +44,7 @@ export class ClienteStompFalso implements ClienteStomp {
     return Promise.resolve();
   }
 
-  subscribe(destino: string, alRecibir: () => void): unknown {
+  subscribe(destino: string, alRecibir: (mensaje: { body: string }) => void): unknown {
     this.suscripciones.set(destino, alRecibir);
     return {};
   }
@@ -64,8 +64,8 @@ export class ClienteStompFalso implements ClienteStomp {
   }
 
   /** Simula un mensaje del servidor en ese destino. */
-  recibir(destino: string): void {
-    this.suscripciones.get(destino)?.();
+  recibir(destino: string, cuerpo: unknown = {}): void {
+    this.suscripciones.get(destino)?.({ body: JSON.stringify(cuerpo) });
   }
 }
 

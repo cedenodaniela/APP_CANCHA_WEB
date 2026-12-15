@@ -20,3 +20,17 @@ export interface ErrorApi {
   codigo: string;
   mensaje: string;
 }
+
+/**
+ * Un aviso del administrador (RF-16): de `GET /api/v1/avisos` y, en vivo, de `/user/queue/avisos`.
+ * `tipo` es el nombre de `TipoAviso` del backend; `creadoEn`, un instante ISO-8601.
+ */
+export interface AvisoPanel {
+  id: number;
+  tipo: string;
+  titulo: string;
+  mensaje: string;
+  reservaId: number | null;
+  creadoEn: string;
+  leido: boolean;
+}
