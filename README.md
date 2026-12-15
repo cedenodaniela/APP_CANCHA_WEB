@@ -46,6 +46,10 @@ npm run lint
 npm run build
 ```
 
+## Despliegue
+
+El [`Dockerfile`](Dockerfile) compila el panel y lo sirve con Caddy ([`Caddyfile`](Caddyfile)), que reenvía `/api` y `/ws` al backend indicado en `CANCHAPP_API_ORIGEN`: así el panel y la API se ven en el mismo dominio (RNF-12) y el panel no tiene direcciones escritas en el código. Caddy escucha en el puerto `PORT` de la plataforma, que pone el HTTPS delante. Paso a paso en `DESPLIEGUE.md` de `APP_CANCHA_BACKEND`.
+
 ## Flujo de trabajo
 
 Ramas fijas `main`, `calidad` y `desarrollo`. Cada RF va en su rama `feature/RF-XX_nombre-breve`, creada desde `desarrollo`, y vuelve por Pull Request. Los issues se gestionan en `APP_CANCHA_BACKEND`. Ver `../AGENTS.md` §12 y `../docs/PLANIFICACION.md` §12.

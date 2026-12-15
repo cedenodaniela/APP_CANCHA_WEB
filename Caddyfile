@@ -1,0 +1,39 @@
+# Sirve el panel de CanchApp y reenvía la API y el tiempo real al backend (RNF-12, RNF-14).
+#
+# Así el navegador ve un solo dominio: el panel usa /api/v1 y /ws sin URLs escritas en el código
+# (src/environments/environment.ts). La plataforma pone el HTTPS delante (RNF-02); aquí se escucha
+# en HTTP en el puerto que ella asigna.
+#
+# Variables:
+#   PORT                 puerto que asigna la plataforma (8080 si no hay)
+#   CANCHAPP_API_ORIGEN  URL del backend desplegado, por ejemplo https://canchapp-api.onrender.com
+
+{
+	admin off
+	auto_https off
+}
+
+:{$PORT:8080} {
+	encode gzip
+
+	@backend path /api/* /ws /ws/*
+	handle @backend {
+		reverse_proxy {$CANCHAPP_API_ORIGEN} {
+			# Las plataformas enrutan por el nombre del host: se manda el del backend, no el del panel.
+			header_up Host {upstream_hostport}
+		}
+	}
+
+	handle {
+		root * /srv
+		# Rutas del panel (por ejemplo /crear-contrasena del correo de invitación, RF-22): las resuelve Angular.
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+	}
+}
