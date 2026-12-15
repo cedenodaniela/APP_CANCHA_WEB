@@ -1,0 +1,98 @@
+<header class="encabezado">
+  <h1>Avisos</h1>
+  <button
+    mat-stroked-button
+    type="button"
+    (click)="marcarTodos()"
+    [disabled]="noLeidos() === 0"
+    data-prueba="marcar-todos"
+  >
+    <mat-icon aria-hidden="true">done_all</mat-icon>
+    Marcar todos como leídos
+  </button>
+</header>
+
+<section class="tarjeta notificaciones" aria-label="Notificaciones del navegador" data-prueba="push-web">
+  @switch (push.estado()) {
+    @case ('sin-activar') {
+      <mat-icon aria-hidden="true">notifications_off</mat-icon>
+      <p>Activa las notificaciones del navegador para enterarte de los avisos aunque el panel esté en segundo plano o cerrado.</p>
+      <button mat-flat-button type="button" (click)="activarNotificaciones()" data-prueba="activar-push">
+        Activar notificaciones del navegador
+      </button>
+    }
+    @case ('activando') {
+      <mat-spinner diameter="24" aria-hidden="true" />
+      <p role="status">Activando las notificaciones del navegador…</p>
+    }
+    @case ('activo') {
+      <mat-icon aria-hidden="true" class="notificaciones__ok">notifications_active</mat-icon>
+      <p data-prueba="push-activo">Este navegador recibe los avisos aunque el panel esté en segundo plano o cerrado.</p>
+    }
+    @case ('bloqueado') {
+      <mat-icon aria-hidden="true">block</mat-icon>
+      <p data-prueba="push-bloqueado">Las notificaciones están bloqueadas para este sitio. Permítelas en la configuración del navegador (el candado junto a la dirección) y recarga la página.</p>
+    }
+    @case ('error') {
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <p>No se pudieron activar las notificaciones del navegador.</p>
+      <button mat-stroked-button type="button" (click)="activarNotificaciones()">Reintentar</button>
+    }
+    @case ('no-disponible') {
+      <mat-icon aria-hidden="true">info</mat-icon>
+      <p data-prueba="push-no-disponible">Las notificaciones del navegador no están disponibles aquí. Los avisos se ven en esta bandeja y flotando mientras el panel está abierto.</p>
+    }
+    @default {
+      <p>Revisando las notificaciones del navegador…</p>
+    }
+  }
+</section>
+
+@if (error(); as mensaje) {
+  <cw-aviso [texto]="mensaje" />
+}
+
+<div class="tarjeta">
+  @if (cargando() && avisos().length === 0) {
+    <div class="cargando" role="status">
+      <mat-spinner diameter="32" aria-hidden="true" />
+      Cargando avisos…
+    </div>
+  } @else if (avisos().length === 0) {
+    <div class="vacio">
+      <mat-icon aria-hidden="true">notifications</mat-icon>
+      Todavía no tienes avisos.
+    </div>
+  } @else {
+    <ul class="lista">
+      @for (aviso of avisos(); track aviso.id) {
+        <li>
+          <button
+            type="button"
+            class="aviso-item"
+            [class.aviso-item--nuevo]="!aviso.leido"
+            (click)="abrir(aviso)"
+            [attr.data-prueba]="'aviso-' + aviso.id"
+          >
+            <mat-icon aria-hidden="true">{{ icono(aviso.tipo) }}</mat-icon>
+            <span class="aviso-item__texto">
+              <strong>{{ aviso.titulo }}</strong>
+              <span>{{ aviso.mensaje }}</span>
+              <span class="secundario">{{ fechaHora(aviso.creadoEn) }}</span>
+            </span>
+            @if (!aviso.leido) {
+              <span class="aviso-item__nuevo">Nuevo</span>
+            }
+          </button>
+        </li>
+      }
+    </ul>
+    <mat-paginator
+      [length]="total()"
+      [pageIndex]="pagina()"
+      [pageSize]="porPagina"
+      [hidePageSize]="true"
+      (page)="cambiarPagina($event)"
+    />
+  }
+</div>

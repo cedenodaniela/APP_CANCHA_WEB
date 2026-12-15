@@ -11,6 +11,23 @@
       <span class="barra__punto" aria-hidden="true"></span>Sin conexión
     </span>
   }
+  <a
+    mat-icon-button
+    class="barra__campana"
+    routerLink="/avisos"
+    [attr.aria-label]="avisos.noLeidos() > 0 ? 'Avisos, ' + avisos.noLeidos() + ' sin leer' : 'Avisos'"
+    title="Avisos"
+    data-prueba="ir-a-avisos"
+  >
+    <mat-icon
+      aria-hidden="true"
+      [matBadge]="avisos.noLeidos() > 99 ? '99+' : avisos.noLeidos()"
+      [matBadgeHidden]="avisos.noLeidos() === 0"
+      matBadgeColor="warn"
+      matBadgeSize="small"
+      >notifications</mat-icon
+    >
+  </a>
   <a class="barra__perfil" routerLink="/perfil" title="Mi perfil" data-prueba="ir-a-perfil">
     <mat-icon class="barra__icono-usuario" aria-hidden="true">account_circle</mat-icon>
     <span class="barra__usuario">{{ sesion.usuario()?.nombre }}</span>
